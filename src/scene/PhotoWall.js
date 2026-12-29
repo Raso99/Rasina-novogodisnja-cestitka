@@ -9,7 +9,7 @@ const smoothstep = (a, b, x) => {
 
 const GOLDEN_ANGLE = 2.399963229728653;
 const TURN = Math.PI * 2;
-const FLIP_SECONDS = 1.20;
+const FLIP_SECONDS = 1.35;
 
 /**
  * 3D 照片挂件墙：
@@ -171,13 +171,13 @@ export class PhotoWall {
     tex.generateMipmaps = true;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.magFilter = THREE.LinearFilter;
-    tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+    tex.anisotropy = Math.min(16, this.renderer?.capabilities?.getMaxAnisotropy?.() || 8);
 
     // 居中裁剪为正方形画布，确保各种宽高比照片都能完美填满圆形徽章
     const img = new Image();
     if (/^https?:\/\//i.test(dataUrl)) img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const outSize = Math.min(1024, Math.max(512, Math.max(img.width, img.height)));
+      const outSize = Math.min(2048, Math.max(1024, Math.max(img.width, img.height)));
       const sq = document.createElement('canvas');
       sq.width = outSize;
       sq.height = outSize;
@@ -503,7 +503,7 @@ export class PhotoWall {
     for (const item of this.items) {
       const isFocused = mode === 'FOCUS' && item.id === focusedId;
       const isHovered = mode === 'SCATTER' && item.id === hoveredId;
-      const treeScale = 0.46 * introReveal * clamp(Math.sqrt(10 / this.items.length), 0.68, 1);
+      const treeScale = 0.68 * introReveal * clamp(Math.sqrt(10 / this.items.length), 0.78, 1);
       const targetScale = isFocused ? 1 : (scatterReveal > 0.01 ? galleryScale : treeScale);
       // Fotografije ostaju vidljive i okačene na jelci, ne samo u režimu galerije.
       const targetOpacity = isFocused ? 1 : (mode === 'FOCUS' ? 0.16 : 1) * introReveal;
