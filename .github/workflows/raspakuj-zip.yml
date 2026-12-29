@@ -1,0 +1,32 @@
+name: Raspakuj sajt iz ZIP arhive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "novogodisnja-jelka.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi repo
+        uses: actions/checkout@v4
+
+      - name: Raspakuj sajt
+        run: |
+          unzip -o novogodisnja-jelka.zip -d extracted
+          shopt -s dotglob
+          cp -a extracted/. .
+          rm -rf extracted novogodisnja-jelka.zip
+
+      - name: Sacuvaj raspakovane fajlove
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Dodaj fajlove sajta iz ZIP arhive" || echo "Nema promena za commit"
+          git push
