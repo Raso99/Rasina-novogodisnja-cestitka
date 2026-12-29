@@ -38,8 +38,9 @@ export class PhotoWall {
     this._localRay = new THREE.Ray();
     this._inverse = new THREE.Matrix4();
 
-    this.photoRadius = 0.46;
-    this.frameSize = 1.24;
+    this.photoRadius = 0.50;
+    this.frameSize = 1.42;
+    this.sharedOrbGeom = new THREE.SphereGeometry(0.59, 32, 24);
     this.sharedPhotoGeom = new THREE.CircleGeometry(this.photoRadius, 64);
     this.sharedBackGeom = this.sharedPhotoGeom.clone();
     const backUv = this.sharedBackGeom.getAttribute('uv');
@@ -73,6 +74,7 @@ export class PhotoWall {
     const ringTint = new THREE.Color('#ffffff').lerp(this.themeAccent, 0.15);
     for (const item of this.items) {
       item.frameMat.color.copy(ringTint);
+      item.orbMat.color.copy(this.themeAccent);
     }
   }
 
@@ -202,7 +204,20 @@ export class PhotoWall {
       depthTest: true,
     });
     const photoMesh = new THREE.Mesh(this.sharedPhotoGeom, photoMat);
-    photoMesh.position.z = 0.020;
+    photoMesh.position.z = 0.045;
+    // Sferna svetlosna lopta iza fotografije, sa toplim aditivnim sjajem.
+    const orbMat = new THREE.MeshBasicMaterial({
+      color: this.themeAccent,
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+      depthWrite: false,
+      depthTest: true,
+    });
+    const orb = new THREE.Mesh(this.sharedOrbGeom, orbMat);
+    orb.scale.set(1, 1, 0.58);
+    orb.position.z = -0.035;
     const coin = new THREE.Group();
     const metal = new THREE.MeshBasicMaterial({
       color: '#a47944',
@@ -229,7 +244,7 @@ export class PhotoWall {
     });
     const frameMesh = new THREE.Mesh(this.sharedFrameGeom, frameMat);
 
-    coin.add(rim, frameMesh, back, photoMesh);
+    coin.add(orb, rim, frameMesh, back, photoMesh);
     cardGroup.add(coin);
     this.group.add(cardGroup);
 
@@ -244,6 +259,8 @@ export class PhotoWall {
       rim,
       back,
       metal,
+      orb,
+      orbMat,
       frameMesh,
       photoMesh,
       photoMat,
@@ -288,6 +305,7 @@ export class PhotoWall {
     item.photoMat.dispose();
     item.frameMat.dispose();
     item.metal.dispose();
+    item.orbMat.dispose();
   }
 
   _relayout() {
