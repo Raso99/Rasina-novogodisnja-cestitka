@@ -218,9 +218,9 @@ export class Experience {
     this.photoWall = new PhotoWall(this.renderer);
     this.photoFireworks = new PhotoFireworks((playing, failed, completion) => {
       if (completion) {
-        // 照片烟花期间树体已隐藏，结束时直接展示散开的粒子。
-        if (completion.hadPhotos) this.scatterFactor = 1;
-        this.setMode('SCATTER');
+        // Vatromet se završava povratkom na celu jelku, ne u zvezdanu maglinu.
+        this.setMode('TREE');
+        this.scatterFactor = 0;
       } else if (!playing && this.fireworkCountdown) {
         this.cancelCountdown();
       }
@@ -966,7 +966,7 @@ export class Experience {
         let handled = false;
         if (
           this.photoWall.shouldRender() &&
-          (this.mode === 'SCATTER' || this.mode === 'FOCUS') &&
+          (this.mode === 'TREE' || this.mode === 'SCATTER' || this.mode === 'FOCUS') &&
           this.introProgress >= 0.72
         ) {
           this._setPointerNDC(e.clientX, e.clientY);
