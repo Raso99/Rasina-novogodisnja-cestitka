@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="sr-Cyrl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050308" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Galaxy Christmas Tree · Novogodišnja jelka od zvezdanih čestica</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" />
+  </noscript>
+</head>
+<body class="intro-pending">
+  <canvas id="scene" aria-label="Interaktivni 3D prikaz novogodišnje jelke od zvezdanih čestica" tabindex="0"></canvas>
+
+  <h1
+    id="greeting"
+    class="greeting"
+    title="Kliknite da izmenite čestitku (Enter za potvrdu)"
+    aria-label="Novogodišnja čestitka — kliknite da je izmenite"
+  >Merry Christmas</h1>
+
+  <div class="toolbar" role="toolbar" aria-label="Kontrole novogodišnje jelke">
+    <button id="btn-rotate" class="tool-btn icon-btn" title="Zaustavi/nastavi okretanje (Space)" aria-label="Zaustavi automatsko okretanje">❚❚</button>
+    <button id="btn-replay" class="tool-btn icon-btn" title="Ponovo pokreni uvodnu animaciju (I)" aria-label="Ponovo pokreni uvodnu animaciju">✦</button>
+    <button id="btn-mode" class="tool-btn" title="Promeni prikaz jelke i zvezdane magline (X)" aria-label="Promeni prikaz jelke i zvezdane magline">
+      <span id="mode-label">Zvezdana maglina</span>
+    </button>
+    <button id="btn-photo-fireworks" class="tool-btn" type="button" aria-pressed="false">Vatromet</button>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div id="theme-group" class="theme-group" role="group" aria-label="Izbor boje teme"></div>
+
+    <div class="divider mobile-break" aria-hidden="true"></div>
+
+    <label class="quality-wrap" for="select-quality">
+      <span class="quality-title">Kvalitet prikaza</span>
+      <select id="select-quality" aria-label="Kvalitet prikaza">
+        <option value="low">Tečno</option>
+        <option value="medium" selected>Standardno</option>
+        <option value="high">Visok kvalitet</option>
+      </select>
+    </label>
+
+    <button id="btn-cam" class="tool-btn cam-btn" title="Uključi upravljanje pokretima preko kamere" aria-label="Uključi ili isključi upravljanje pokretima">
+      <span class="cam-dot" aria-hidden="true"></span>
+      <span>Pokreti</span>
+    </button>
+    <button id="btn-photos" class="tool-btn" title="Upravljanje fotografijama (G)" aria-label="Upravljanje fotografijama">
+      <span>Fotografije</span>
+      <span id="photo-badge" class="photo-badge hidden">0</span>
+    </button>
+    <button id="btn-blessing" class="tool-btn" title="Izmeni čestitku nakon uvodne animacije" aria-label="Izmeni tekst čestitke">Čestitka</button>
+    <a id="make-own-tree" class="tool-btn hidden">Napravi svoju jelku</a>
+
+    <button id="btn-reset" class="tool-btn" title="Resetuj pogled (R)" aria-label="Resetuj pogled kamere">Resetuj</button>
+    <button id="btn-toolbar-landscape" class="tool-btn" type="button" hidden>Vodoravno</button>
+    <button id="btn-full" class="tool-btn" type="button" title="Promeni prikaz celog ekrana (F)" aria-label="Promeni prikaz celog ekrana">Ceo ekran</button>
+    <button id="btn-music-next" class="tool-btn" type="button" title="Promeni božićnu melodiju (N)" aria-label="Pusti sledeću božićnu melodiju">Sledeća pesma</button>
+    <button id="btn-toolbar-hide" class="tool-btn" title="Sakrij kontrole (H)" aria-label="Sakrij podešavanja">Sakrij</button>
+    <div id="status" class="status">Pokreće se zvezdano nebo…</div>
+  </div>
+  <button id="btn-toolbar-show" class="toolbar-restore hidden" type="button" title="Prikaži podešavanja (H)" aria-label="Prikaži podešavanja">
+    <svg class="toolbar-restore-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="toolbar-restore-label">Podešavanja</span>
+  </button>
+  <button id="btn-landscape" class="landscape-toggle" type="button" hidden>Vodoravno</button>
+  <button id="btn-sound" class="sound-toggle pending" type="button" title="Muzika je podrazumevano uključena — kliknite za početak (M)" aria-label="Muzika je podrazumevano uključena — kliknite za početak" aria-pressed="true">
+    <svg class="sound-icon sound-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="17" cy="16" r="3"/>
+    </svg>
+    <svg class="sound-icon sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="17" cy="16" r="3"/>
+      <path d="M3 3l18 18"/>
+    </svg>
+  </button>
+
+  <div id="intro-poetry" class="intro-poetry hidden" aria-hidden="true">
+    <div id="poetry-letter" class="poetry-letter" title="Kliknite da izmenite tekst čestitke">
+      <div id="poetry-to" class="poetry-to"></div>
+      <div id="poetry-lines" class="poetry-lines"></div>
+    </div>
+  </div>
+
+  <div id="hand-reticle" class="hand-reticle hidden" aria-hidden="true"></div>
+
+  <aside id="cam-hud" class="cam-hud hidden" aria-live="polite">
+    <div class="cam-hud-header">
+      <span class="cam-hud-title">Upravljanje pokretima</span>
+      <div class="cam-hud-actions">
+        <button id="btn-cam-collapse" class="cam-close cam-collapse-btn" title="Sakrij ili prikaži prikaz kamere" aria-label="Sakrij prikaz kamere">Sakrij</button>
+        <button id="btn-cam-close" class="cam-close" title="Isključi kameru" aria-label="Isključi kameru">×</button>
+      </div>
+    </div>
+    <div class="cam-preview-wrap">
+      <video id="webcam-video" playsinline muted></video>
+      <canvas id="webcam-canvas" width="208" height="156"></canvas>
+    </div>
+    <div id="gesture-badge" class="gesture-badge">Priprema…</div>
+    <div id="cam-progress" class="cam-progress hidden" aria-hidden="true">
+      <div id="cam-progress-bar" class="cam-progress-bar"></div>
+    </div>
+    <div id="cam-error" class="cam-error hidden"></div>
+    <div class="gesture-legend">
+      <span>✊ Skupi u jelku</span>
+      <span>🖐 Zvezdana maglina</span>
+      <span>🤏 Uhvati fotografiju/zvezdicu</span>
+      <span>👋 Okretanje/uvećanje</span>
+      <span class="gesture-fireworks">
+        3 → 2 → 1 · Vatromet<br>
+        <svg width="90" height="24" viewBox="0 0 90 24" role="img" aria-label="Istom rukom ispružite kažiprst, srednji prst i domali prst, pa redom savijte domali i srednji prst">
+          <defs>
+            <g id="fireworks-hand-palm">
+              <path fill="#e8bf70" d="M4 11.5c-1.4.1-2.5 1.2-2.5 2.7 0 .8.3 1.5.8 2.1l3.1 3.6c1.3 1.5 2.6 2.1 4.8 2.1h3.6c3.7 0 6.2-2.7 6.2-6.2V13c0-1.5-1.1-2.6-2.6-2.6H7.6c-1 0-1.8.6-2.2 1.4-.4-.2-.9-.3-1.4-.3Z"/>
+              <path fill="none" stroke="#946529" stroke-linecap="round" d="M5.4 11.8 8 14.4c.6.6 1.6.8 2.4.5l1.8-.7"/>
+            </g>
+            <path id="fireworks-hand-index" d="M7 12 6.4 5.5"/>
+            <path id="fireworks-hand-middle" d="M11 12V3.5"/>
+          </defs>
+          <g fill="none" stroke="#e8bf70" stroke-width="3.2" stroke-linecap="round">
+            <use href="#fireworks-hand-index"/>
+            <use href="#fireworks-hand-middle"/>
+            <path d="M15 12l.6-6.5"/>
+            <use href="#fireworks-hand-index" x="34"/>
+            <use href="#fireworks-hand-middle" x="34"/>
+            <use href="#fireworks-hand-index" x="68"/>
+          </g>
+          <use href="#fireworks-hand-palm"/>
+          <use href="#fireworks-hand-palm" x="34"/>
+          <use href="#fireworks-hand-palm" x="68"/>
+          <path d="M24 12h7m-3-3 3 3-3 3m30-3h7m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </div>
+  </aside>
+
+  <input id="photo-input" type="file" accept="image/*" multiple class="hidden" />
+
+  <div id="photo-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+    <div class="photo-modal-card">
+      <div class="photo-modal-header">
+        <strong id="photo-modal-title">Fotografije na jelci</strong>
+        <button id="btn-photo-close" class="cam-close" aria-label="Zatvori upravljanje fotografijama">×</button>
+      </div>
+      <div id="photo-edit-actions" class="photo-modal-actions">
+        <button id="btn-photo-upload" class="tool-btn active">Otpremi fotografije</button>
+        <button id="btn-photo-clear" class="tool-btn">Obriši sve</button>
+        <button id="btn-tree-share" class="tool-btn">Podeli jelku</button>
+        <button id="btn-tree-share-manage" class="tool-btn">Upravljaj deljenjima</button>
+        <button id="btn-support-qr" class="tool-btn">Kju-ar kod za podršku</button>
+      </div>
+      <p id="photo-modal-status" class="photo-modal-tip hidden" role="status"></p>
+      <div id="photo-grid" class="photo-grid"></div>
+      <p class="photo-modal-tip">Raširite dlan ili izaberite „Zvezdana maglina“ da biste videli fotografije. Stisnite prste da uvećate fotografiju, a otpustite da je vratite. Možete i da kliknete na fotografiju, a zatim na platno za povratak.</p>
+    </div>
+  </div>
+
+  <dialog id="tree-share-dialog" class="tree-share-dialog" aria-labelledby="tree-share-title">
+    <div class="photo-modal-header">
+      <strong id="tree-share-title">Podeli jelku</strong>
+      <form method="dialog">
+        <button id="tree-share-close" class="cam-close" aria-label="Zatvori prozor za deljenje">×</button>
+      </form>
+    </div>
+    <div id="tree-share-content"></div>
+    <p id="tree-share-status" class="photo-modal-tip" role="status"></p>
+  </dialog>
+
+  <div id="blessing-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="blessing-modal-title">
+    <div class="photo-modal-card">
+      <div class="photo-modal-header">
+        <strong id="blessing-modal-title">Izmeni zimsku čestitku</strong>
+        <button id="btn-blessing-close" class="cam-close" aria-label="Zatvori izmenu čestitke">×</button>
+      </div>
+      <label class="blessing-field">
+        <span>Kome je čestitka namenjena</span>
+        <input id="input-blessing-to" class="blessing-input" type="text" maxlength="40" placeholder="Na primer: Draga Jano" />
+      </label>
+      <label class="blessing-field">
+        <span>Tekst čestitke (jedna rečenica u svakom redu)</span>
+        <textarea id="input-blessing-body" class="blessing-textarea" rows="6" placeholder="Unesite po jednu rečenicu u svaki red…"></textarea>
+      </label>
+      <div class="blessing-firework-fields">
+        <label class="blessing-field">
+          <span>Ime pošiljaoca (nije obavezno)</span>
+          <input id="input-blessing-sender" class="blessing-input" type="text" maxlength="16" placeholder="Na primer: Jana" />
+        </label>
+        <label class="blessing-field">
+          <span>Tekst vatrometa</span>
+          <input id="input-blessing-firework" class="blessing-input" type="text" maxlength="24" placeholder="Srećni praznici" />
+        </label>
+      </div>
+      <div class="photo-modal-actions">
+        <button id="btn-blessing-save" class="tool-btn active">Sačuvaj i prikaži</button>
+        <button id="btn-blessing-reset" class="tool-btn">Vrati podrazumevano</button>
+        <button id="btn-blessing-cancel" class="tool-btn">Otkaži</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint" class="hint">Prevucite za okretanje · Točkićem uvećajte ili umanjite · Kliknite za zvezdani sjaj/Fotografije · G Uhvati fotografiju · Space pauza · X zvezdana maglina</div>
+  <div class="brand-mark" aria-hidden="true">✧ Galaxy Christmas Tree ✧</div>
+
+  <canvas id="blessing-finale" class="blessing-finale" role="img" hidden></canvas>
+
+  <div id="webgl-error" class="error-overlay hidden">
+    <strong id="webgl-error-title">Nije moguće pokrenuti 3D scenu</strong>
+    <p id="webgl-error-text">Koristite najnoviju verziju pregledača Chrome, Edge, Safari ili Firefox sa podrškom za WebGL2 i uključenim hardverskim ubrzanjem.</p>
+    <div id="share-fallback" class="hidden"></div>
+  </div>
+
+  <audio id="bgm-audio" src="./audio/last-christmas-opt.mp3" preload="auto" loop playsinline webkit-playsinline x5-playsinline></audio>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
