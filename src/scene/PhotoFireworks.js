@@ -78,11 +78,14 @@ async function loadPhoto(dataUrl) {
 
   const width = image.naturalWidth;
   const height = image.naturalHeight;
-  const ratio = Math.min(310 / Math.max(width, height), Math.sqrt(38000 / (width * height)));
+  // Gušći uzorak čuva znatno više detalja u fotografiji sastavljenoj od čestica.
+  const ratio = Math.min(720 / Math.max(width, height), Math.sqrt(120000 / (width * height)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
   const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const cloud = sampleFireworkImage(data, canvas.width, canvas.height);
@@ -307,7 +310,13 @@ class PhotoFirework {
     this.photo.geometry.setAttribute('aColor', new THREE.BufferAttribute(cloud.colors, 3));
     this.photo.geometry.setAttribute('aOpacity', new THREE.BufferAttribute(cloud.opacity, 1));
     if (cloud.source) {
+      // Koristi originalni izvor fotografije za oštar prikaz kada se vatromet formira.
       const texture = new THREE.Texture(cloud.source);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
       texture.needsUpdate = true;
       this.detail.material.uniforms.u_image.value = texture;
     }
