@@ -177,16 +177,18 @@ export class PhotoWall {
     const img = new Image();
     if (/^https?:\/\//i.test(dataUrl)) img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const side = Math.min(img.width, img.height);
-      const sx = (img.width - side) * 0.5;
-      const sy = (img.height - side) * 0.5;
-      const outSize = Math.min(768, Math.max(256, side));
+      const outSize = Math.min(1024, Math.max(512, Math.max(img.width, img.height)));
       const sq = document.createElement('canvas');
       sq.width = outSize;
       sq.height = outSize;
       const sctx = sq.getContext('2d', { colorSpace: 'srgb' }) || sq.getContext('2d');
       if (sctx) {
-        sctx.drawImage(img, sx, sy, side, side, 0, 0, outSize, outSize);
+        // Prikaži celu fotografiju bez centralnog kropovanja; slobodan prostor ostaje providan.
+        const fit = Math.min(outSize / img.width, outSize / img.height);
+        const drawW = img.width * fit;
+        const drawH = img.height * fit;
+        sctx.clearRect(0, 0, outSize, outSize);
+        sctx.drawImage(img, (outSize - drawW) * 0.5, (outSize - drawH) * 0.5, drawW, drawH);
         tex.image = sq;
       } else {
         tex.image = img;
@@ -503,7 +505,8 @@ export class PhotoWall {
       const isHovered = mode === 'SCATTER' && item.id === hoveredId;
       const treeScale = 0.46 * introReveal * clamp(Math.sqrt(10 / this.items.length), 0.68, 1);
       const targetScale = isFocused ? 1 : (scatterReveal > 0.01 ? galleryScale : treeScale);
-      const targetOpacity = isFocused ? 1 : (mode === 'FOCUS' ? 0.16 : 1) * scatterReveal * introReveal;
+      // Fotografije ostaju vidljive i okačene na jelci, ne samo u režimu galerije.
+      const targetOpacity = isFocused ? 1 : (mode === 'FOCUS' ? 0.16 : 1) * introReveal;
       const targetPos = this._targetPos.copy(item.targetPos);
 
       if (isFocused) {
