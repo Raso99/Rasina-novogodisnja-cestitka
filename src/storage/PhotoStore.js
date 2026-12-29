@@ -4,9 +4,9 @@ const DB_VERSION = 1;
 
 /**
  * 将用户上传的任意图片文件统一规范化为 sRGB 像素的 JPEG DataURL，
- * 最长边限制在 1024px，防止大图占满显存及广色域偏色。
+ * 保留高分辨率照片，同时控制纹理内存。
  */
-export function normalizeImageFile(file, { maxSide = 1024, quality = 0.88, maxBytes = Infinity } = {}) {
+export function normalizeImageFile(file, { maxSide = 2048, quality = 0.94, maxBytes = Infinity } = {}) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Učitavanje datoteke fotografije nije uspelo.'));
