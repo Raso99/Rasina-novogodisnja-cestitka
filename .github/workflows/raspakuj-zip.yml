@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "novogodisnja-jelka.zip"
+      - "novogodisnja-jelka-Jana-srpska-latinica.zip"
 
 permissions:
   contents: write
@@ -18,10 +18,10 @@ jobs:
 
       - name: Raspakuj sajt
         run: |
-          unzip -o novogodisnja-jelka.zip -d extracted
+          unzip -o novogodisnja-jelka-Jana-srpska-latinica.zip -d extracted
           shopt -s dotglob
           cp -a extracted/. .
-          rm -rf extracted novogodisnja-jelka.zip
+          rm -rf extracted novogodisnja-jelka-Jana-srpska-latinica.zip
 
       - name: Sacuvaj raspakovane fajlove
         run: |
