@@ -548,6 +548,7 @@ export class PhotoWall {
       if (visibleCard) {
         item.photoMat.opacity = item.currentOpacity;
         item.metal.opacity = item.currentOpacity;
+        item.orbMat.opacity = item.currentOpacity * (0.25 + 0.12 * (0.5 + 0.5 * Math.sin(elapsed * 2.1 + item.phase)));
         item.frameMat.opacity += (item.currentOpacity * (isHovered ? 1 : 0.88) - item.frameMat.opacity) * (1 - Math.exp(-dt * 12));
         item.sortDepth = isFocused ? -1 : -this._projVec.copy(item.cardGroup.position).applyMatrix4(camera.matrixWorldInverse).z;
         this._sortList.push(item);
@@ -561,10 +562,11 @@ export class PhotoWall {
       for (let i = 0; i < this._sortList.length; i++) {
         const it = this._sortList[i];
         const order = i * 4;
-        it.rim.renderOrder = order;
-        it.frameMesh.renderOrder = order + 1;
-        it.back.renderOrder = order + 2;
-        it.photoMesh.renderOrder = order + 3;
+        it.orb.renderOrder = order;
+        it.rim.renderOrder = order + 1;
+        it.frameMesh.renderOrder = order + 2;
+        it.back.renderOrder = order + 3;
+        it.photoMesh.renderOrder = order + 4;
       }
     }
 
