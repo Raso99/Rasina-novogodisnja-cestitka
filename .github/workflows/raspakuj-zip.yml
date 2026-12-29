@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "novogodisnja-jelka-Jana-srpska-latinica.zip"
+      - ".github/workflows/raspakuj-zip.yml"
 
 permissions:
   contents: write
