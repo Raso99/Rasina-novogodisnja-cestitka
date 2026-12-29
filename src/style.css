@@ -1110,7 +1110,7 @@ a.tool-btn {
 
 .photo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
   gap: 10px;
   min-height: 112px;
   max-height: calc(44 * var(--view-h));
@@ -1134,23 +1134,47 @@ a.tool-btn {
 
 .photo-thumb-card {
   position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: 9px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 232, 204, 0.28);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: visible;
+  border: 2px solid rgba(255, 225, 165, 0.9);
+  background: radial-gradient(circle at 32% 24%, rgba(255,255,235,0.98), rgba(255,210,120,0.30) 16%, rgba(255,170,65,0.12) 48%, rgba(10,8,18,0.92) 76%);
+  box-shadow: 0 0 7px #fff2c5, 0 0 18px rgba(255, 205, 112, 0.9), inset 0 0 16px rgba(255, 239, 190, 0.65);
   cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.photo-thumb-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 150, 0.38) 0%, rgba(255, 190, 90, 0.16) 52%, transparent 72%);
+  filter: blur(5px);
+}
+
+.photo-thumb-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.42), transparent 34%, transparent 70%, rgba(255,220,150,0.22));
+  box-shadow: inset 0 0 12px rgba(255, 241, 200, 0.55);
 }
 
 .photo-thumb-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-  box-shadow: 0 4px 16px var(--accent-soft);
+  transform: scale(1.06);
+  box-shadow: 0 0 10px #fff2c5, 0 0 26px rgba(255, 205, 112, 1), inset 0 0 18px rgba(255, 239, 190, 0.8);
 }
 
 .photo-thumb-card img {
+  position: relative;
+  z-index: 0;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   object-fit: cover;
   display: block;
 }
