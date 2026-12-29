@@ -38,9 +38,9 @@ export class PhotoWall {
     this._localRay = new THREE.Ray();
     this._inverse = new THREE.Matrix4();
 
-    this.photoRadius = 0.50;
-    this.frameSize = 1.42;
-    this.sharedOrbGeom = new THREE.SphereGeometry(0.59, 32, 24);
+    this.photoRadius = 0.53;
+    this.frameSize = 1.50;
+    this.sharedOrbGeom = new THREE.SphereGeometry(0.63, 40, 28);
     this.sharedPhotoGeom = new THREE.CircleGeometry(this.photoRadius, 64);
     this.sharedBackGeom = this.sharedPhotoGeom.clone();
     const backUv = this.sharedBackGeom.getAttribute('uv');
@@ -209,14 +209,14 @@ export class PhotoWall {
     const orbMat = new THREE.MeshBasicMaterial({
       color: this.themeAccent,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.52,
       blending: THREE.AdditiveBlending,
       toneMapped: false,
       depthWrite: false,
       depthTest: true,
     });
     const orb = new THREE.Mesh(this.sharedOrbGeom, orbMat);
-    orb.scale.set(1, 1, 0.58);
+    orb.scale.set(1.14, 1.14, 0.72);
     orb.position.z = -0.035;
     const coin = new THREE.Group();
     const metal = new THREE.MeshBasicMaterial({
@@ -501,7 +501,8 @@ export class PhotoWall {
     for (const item of this.items) {
       const isFocused = mode === 'FOCUS' && item.id === focusedId;
       const isHovered = mode === 'SCATTER' && item.id === hoveredId;
-      const targetScale = isFocused ? 1 : galleryScale;
+      const treeScale = 0.46 * introReveal * clamp(Math.sqrt(10 / this.items.length), 0.68, 1);
+      const targetScale = isFocused ? 1 : (scatterReveal > 0.01 ? galleryScale : treeScale);
       const targetOpacity = isFocused ? 1 : (mode === 'FOCUS' ? 0.16 : 1) * scatterReveal * introReveal;
       const targetPos = this._targetPos.copy(item.targetPos);
 
@@ -548,7 +549,7 @@ export class PhotoWall {
       if (visibleCard) {
         item.photoMat.opacity = item.currentOpacity;
         item.metal.opacity = item.currentOpacity;
-        item.orbMat.opacity = item.currentOpacity * (0.25 + 0.12 * (0.5 + 0.5 * Math.sin(elapsed * 2.1 + item.phase)));
+        item.orbMat.opacity = item.currentOpacity * (0.46 + 0.18 * (0.5 + 0.5 * Math.sin(elapsed * 2.1 + item.phase)));
         item.frameMat.opacity += (item.currentOpacity * (isHovered ? 1 : 0.88) - item.frameMat.opacity) * (1 - Math.exp(-dt * 12));
         item.sortDepth = isFocused ? -1 : -this._projVec.copy(item.cardGroup.position).applyMatrix4(camera.matrixWorldInverse).z;
         this._sortList.push(item);
