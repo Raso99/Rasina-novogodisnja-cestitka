@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const DISTANCE = 8;
 const FOV = 36;
 const VIEW_HEIGHT = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-const SHOT_SECONDS = 4.55;
+const SHOT_SECONDS = 6.20;
 const LAUNCH_SECONDS = 0.64;
 const STAGGER_SECONDS = 1;
 const PHOTO_CUTOFF = 1.2;
@@ -79,7 +79,7 @@ async function loadPhoto(dataUrl) {
   const width = image.naturalWidth;
   const height = image.naturalHeight;
   // Gušći uzorak čuva znatno više detalja u fotografiji sastavljenoj od čestica.
-  const ratio = Math.min(720 / Math.max(width, height), Math.sqrt(120000 / (width * height)));
+  const ratio = Math.min(720 / Math.max(width, height), Math.sqrt(420000 / (width * height)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
@@ -363,8 +363,8 @@ class PhotoFirework {
     this.uniforms.u_size.value = Math.max(1.15, Math.min(box.width / shot.cols, box.height / shot.rows) * 1.58);
     this.uniforms.u_accent.value.set(accent).convertLinearToSRGB();
     this.backdrop.scale.set(1.08 * box.width * units, 1.08 * box.height * units, 1);
-    this.uniforms.u_detail.value = THREE.MathUtils.smoothstep(shot.age, 1.52, 2.02) *
-      (1 - THREE.MathUtils.smoothstep(shot.age, 3.10, 3.62));
+    this.uniforms.u_detail.value = THREE.MathUtils.smoothstep(shot.age, 1.20, 1.72) *
+      (1 - THREE.MathUtils.smoothstep(shot.age, 5.35, 5.95));
     this.detail.scale.set(box.width * units, box.height * units, 1);
     this.detail.visible = this.uniforms.u_detail.value > 0.001 && this.detail.material.uniforms.u_image.value !== null;
     this.stage.visible = true;
