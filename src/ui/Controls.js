@@ -445,11 +445,11 @@ export class Controls {
       const compact = this.experience.mobile || this.viewportW <= 820;
       if (compact) {
         this.hintEl.textContent = this.shared
-          ? 'Okretanje jednim prstom · Uvećanje sa dva prsta · Kliknite za zvezdani sjaj/Fotografije'
-          : 'Okretanje jednim prstom · Uvećanje sa dva prsta · Kliknite za zvezdani sjaj · Kliknite na tekst da izmenite čestitku';
+          ? 'Okrećite jelku prstom · Tapnite svetleću kuglu da otvorite fotografiju'
+          : 'Okrećite jelku prstom · Tapnite svetleću kuglu da otvorite fotografiju';
       } else {
         this.hintEl.textContent =
-          'Prevucite za okretanje · Točkićem uvećajte ili umanjite · Kliknite za zvezdani sjaj/Fotografije · G Uhvati fotografiju · Space pauza · X zvezdana maglina';
+          'Prevucite za okretanje · Točkićem uvećajte · Kliknite na svetleću kuglu da otvorite fotografiju';
       }
     };
     this._updateHintText();
