@@ -103,6 +103,9 @@ export class Controls {
     this.inputBlessingMusic = document.getElementById('input-blessing-music');
     this.blessingMusicStatus = document.getElementById('blessing-music-status');
     this._resetBlessingToDefault = false;
+    this.pendingBlessingMusicUrl = '';
+    this.blessingMusicUploadId = 0;
+    this.blessingMusicUploading = false;
     this.btnBlessingSave = document.getElementById('btn-blessing-save');
     this.btnBlessingReset = document.getElementById('btn-blessing-reset');
     this.btnBlessingCancel = document.getElementById('btn-blessing-cancel');
@@ -908,36 +911,77 @@ export class Controls {
     this.blessingModal?.addEventListener('click', (e) => {
       if (e.target === this.blessingModal) this.closeBlessingModal();
     });
-    this.inputBlessingMusic?.addEventListener('change', () => {
+    this.inputBlessingMusic?.addEventListener('change', async () => {
       const file = this.inputBlessingMusic.files?.[0];
-      if (file) this.blessingMusicStatus.textContent = `Изабрана песма: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+      if (!file) return;
+
+      this.pendingBlessingMusicUrl = '';
+      this._resetBlessingToDefault = false;
+      const uploadId = ++this.blessingMusicUploadId;
+      if (file.size > 10 * 1024 * 1024) {
+        this.blessingMusicStatus.textContent = 'Песма је већа од 10 MB. Изаберите мању MP3 датотеку.';
+        this.inputBlessingMusic.value = '';
+        return;
+      }
+
+      this.blessingMusicUploading = true;
+      this.btnBlessingSave.disabled = true;
+      this.btnBlessingSave.textContent = 'Отпремање песме…';
+      this.blessingMusicStatus.textContent = `Отпремање MP3 песме: 0% · ${file.name}`;
+      try {
+        const musicUrl = await uploadBlessingMusic(file, (percent) => {
+          if (uploadId === this.blessingMusicUploadId) {
+            this.blessingMusicStatus.textContent = `Отпремање MP3 песме: ${percent}%`;
+          }
+        });
+        if (uploadId !== this.blessingMusicUploadId) return;
+        this.pendingBlessingMusicUrl = musicUrl;
+        this.blessingMusicStatus.textContent = 'Песма је успешно отпремљена ✅ Сада притисните „Сачувај и затвори“.';
+      } catch (error) {
+        if (uploadId !== this.blessingMusicUploadId) return;
+        this.blessingMusicStatus.textContent = error?.message || 'Отпремање песме није успело. Покушајте поново.';
+        this.inputBlessingMusic.value = '';
+      } finally {
+        if (uploadId === this.blessingMusicUploadId) {
+          this.blessingMusicUploading = false;
+          this.btnBlessingSave.disabled = false;
+          this.btnBlessingSave.textContent = 'Сачувај и затвори';
+        }
+      }
     });
     this.btnBlessingReset?.addEventListener('click', () => {
+      this.blessingMusicUploadId += 1;
+      this.blessingMusicUploading = false;
+      this.pendingBlessingMusicUrl = '';
       this._resetBlessingToDefault = true;
       this.inputBlessingMusic.value = '';
+      this.btnBlessingSave.disabled = false;
+      this.btnBlessingSave.textContent = 'Сачувај и затвори';
       this.blessingMusicStatus.textContent = 'Вратиће се подразумевана музика.';
       this.inputBlessingTo.value = DEFAULT_BLESSING.to;
-      this.inputBlessingBody.value = DEFAULT_BLESSING.lines.join('\n');
+      this.inputBlessingBody.value = DEFAULT_BLESSING.lines.join('\\n');
       this.inputBlessingSender.value = '';
       this.inputBlessingFirework.value = '';
     });
     this.btnBlessingSave?.addEventListener('click', async () => {
-      const file = this.inputBlessingMusic.files?.[0];
-      if (file && file.size > 10 * 1024 * 1024) {
-        this.blessingMusicStatus.textContent = 'Песма је већа од 10 MB. Изаберите мању MP3 датотеку.';
+      if (this.blessingMusicUploading) {
+        this.blessingMusicStatus.textContent = 'Сачекајте да се отпремање песме заврши.';
         return;
       }
+      const file = this.inputBlessingMusic.files?.[0];
+      if (file && !this.pendingBlessingMusicUrl && !this._resetBlessingToDefault) {
+        this.blessingMusicStatus.textContent = 'Песма још није отпремљена. Изаберите је поново.';
+        return;
+      }
+
       this.btnBlessingSave.disabled = true;
-      this.btnBlessingSave.textContent = file ? 'Отпремање песме…' : 'Чување…';
+      this.btnBlessingSave.textContent = 'Чување…';
       try {
-        let musicUrl = this._resetBlessingToDefault ? '' : (this.blessing.musicUrl || '');
-        if (file) {
-          this.blessingMusicStatus.textContent = 'Отпремање MP3 песме…';
-          musicUrl = await uploadBlessingMusic(file, (percent) => { this.blessingMusicStatus.textContent = `Отпремање MP3 песме: ${percent}%`; });
-          this.blessingMusicStatus.textContent = 'Песма је отпремљена и постављена ✅';
-        }
+        const musicUrl = this._resetBlessingToDefault
+          ? ''
+          : (this.pendingBlessingMusicUrl || this.blessing.musicUrl || '');
         const to = this.inputBlessingTo.value.trim();
-        const lines = this.inputBlessingBody.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        const lines = this.inputBlessingBody.value.split(/\\r?\\n/).map((s) => s.trim()).filter(Boolean);
         this.blessing = {
           ...(to || lines.length ? { to, lines } : DEFAULT_BLESSING),
           sender: this.inputBlessingSender.value.trim(),
@@ -946,20 +990,16 @@ export class Controls {
         };
         localStorage.setItem(BLESSING_STORAGE_KEY, JSON.stringify(this.blessing));
         this.sound?.setCustomTrack?.(musicUrl);
-        if (file) {
-          // Keep the dialog open so the upload confirmation is visible below the MP3 field.
-          this.inputBlessingMusic.value = '';
-          this.blessingMusicStatus.textContent = 'Песма је отпремљена и постављена ✅';
-        } else {
-          this.closeBlessingModal();
-          if (this.experience.mode !== 'TREE') this.experience.setMode('TREE');
-          if (this.experience.introCompleted) this.playIntroPoetry();
-        }
+        this.pendingBlessingMusicUrl = '';
+        this.inputBlessingMusic.value = '';
+        this.closeBlessingModal();
+        if (this.experience.mode !== 'TREE') this.experience.setMode('TREE');
+        if (this.experience.introCompleted) this.playIntroPoetry();
       } catch (error) {
-        this.blessingMusicStatus.textContent = error?.message || 'Чување песме није успело. Покушајте поново.';
+        this.blessingMusicStatus.textContent = error?.message || 'Чување честитке није успело. Покушајте поново.';
       } finally {
         this.btnBlessingSave.disabled = false;
-        this.btnBlessingSave.textContent = file ? 'Затвори и прикажи' : 'Сачувај и прикажи';
+        this.btnBlessingSave.textContent = 'Сачувај и затвори';
       }
     });
     this.btnPhotoClose?.addEventListener('click', () => this.closePhotoModal());
