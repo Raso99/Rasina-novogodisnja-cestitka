@@ -127,6 +127,7 @@ export class Experience {
     this.fireworkCountdown = false;
     this.autoRotate = true;
 
+    this.started = false;
     this.introDuration = 3.6;
     this.introElapsed = 0;
     this.introProgress = 0;
@@ -179,6 +180,12 @@ export class Experience {
     this.setQuality(this.quality);
     this._resize();
     this._startLoop();
+  }
+
+  startIntro() {
+    if (this.started) return;
+    this.started = true;
+    this.lastTs = 0;
   }
 
   _isPortraitPhone() {
@@ -1004,6 +1011,11 @@ export class Experience {
     const tick = (now) => {
       if (!this.active) return;
       this.rafId = requestAnimationFrame(tick);
+      if (!this.started) {
+        this.renderer.setClearColor(0x050308, 1);
+        this.renderer.clear(true, true, true);
+        return;
+      }
 
       const dt = this.lastTs ? Math.min((now - this.lastTs) / 1000, 0.08) : 0.016;
       this.lastTs = now;
