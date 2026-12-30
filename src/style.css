@@ -1570,7 +1570,7 @@ body.gesture-active .sound-toggle {
   position: absolute;
   left: 50%;
   top: 72.5%;
-  width: 23%;
+  width: 22%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   display: block;
@@ -1587,15 +1587,15 @@ body.gesture-active .sound-toggle {
   stroke: #fff0a5;
   stroke-width: 1.55;
   stroke-linecap: round;
-  stroke-dasharray: 35 42;
+  stroke-dasharray: 45 44;
   stroke-dashoffset: 0;
-  transform: rotate(-20deg);
+  transform: rotate(-22.5deg);
   transform-origin: 60px 60px;
   filter: drop-shadow(0 0 2px #fff7c9) drop-shadow(0 0 6px #ffbd3f);
   animation: welcome-arcs-scan 2.8s linear infinite, welcome-arcs-glow 1.4s ease-in-out infinite alternate;
 }
 @keyframes welcome-arcs-scan {
-  to { stroke-dashoffset: -77; }
+  to { stroke-dashoffset: -89; }
 }
 @keyframes welcome-arcs-glow {
   from { opacity: .45; }
