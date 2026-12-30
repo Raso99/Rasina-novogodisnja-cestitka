@@ -106,7 +106,7 @@ export class Controls {
     this.blessingMusicStatus = document.getElementById('blessing-music-status');
     this._resetBlessingToDefault = false;
     this.pendingBlessingMusicUrl = '';
-    this.blessingMusicUploadIds[slot]s = [0, 0];
+    this.blessingMusicUploadIds = [0, 0];
     this.blessingMusicUploadingSlots = [false, false];
     this.btnBlessingSave = document.getElementById('btn-blessing-save');
     this.btnBlessingReset = document.getElementById('btn-blessing-reset');
@@ -927,7 +927,7 @@ export class Controls {
 
       this.pendingBlessingMusicUrls[slot] = '';
       this._resetBlessingToDefault = false;
-      const uploadId = ++this.blessingMusicUploadIds[slot]s[slot];
+      const uploadId = ++this.blessingMusicUploadIds[slot];
       if (file.size > 10 * 1024 * 1024) {
         this.blessingMusicStatus.textContent = 'Песма је већа од 10 MB. Изаберите мању MP3 датотеку.';
         input.value = '';
@@ -940,11 +940,11 @@ export class Controls {
       this.blessingMusicStatus.textContent = `Отпремање MP3 песме: 0% · ${file.name}`;
       try {
         const musicUrl = await uploadBlessingMusic(file, (percent) => {
-          if (uploadId === this.blessingMusicUploadIds[slot]s[slot]) {
+          if (uploadId === this.blessingMusicUploadIds[slot]) {
             this.blessingMusicStatus.textContent = `Отпремање MP3 песме: ${percent}%`;
           }
         });
-        if (uploadId !== this.blessingMusicUploadIds[slot]s[slot]) return;
+        if (uploadId !== this.blessingMusicUploadIds[slot]) return;
         this.pendingBlessingMusicUrls[slot] = musicUrl;
         this.blessingMusicStatus.textContent = 'Песма је успешно отпремљена ✅ Сада притисните „Сачувај и затвори“.';
       } catch (error) {
@@ -962,7 +962,7 @@ export class Controls {
     this.inputBlessingMusic?.addEventListener('change', () => uploadBlessingSong(this.inputBlessingMusic, 0));
     this.inputBlessingMusic2?.addEventListener('change', () => uploadBlessingSong(this.inputBlessingMusic2, 1));
     this.btnBlessingReset?.addEventListener('click', () => {
-      this.blessingMusicUploadIds[slot]s = this.blessingMusicUploadIds[slot]s.map((id) => id + 1);
+      this.blessingMusicUploadIds = this.blessingMusicUploadIds.map((id) => id + 1);
       this.blessingMusicUploadingSlots = [false, false];
       this.pendingBlessingMusicUrls = ['', ''];
       this._resetBlessingToDefault = true;
