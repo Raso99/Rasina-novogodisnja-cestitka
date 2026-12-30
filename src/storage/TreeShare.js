@@ -160,15 +160,15 @@ export async function requestTreeShare(input) {
   }
 }
 
-export function treeShareUrl(shareId, address = location.href, musicUrl = '') {
+export function treeShareUrl(shareId, address = location.href, musicUrl = '', musicUrl2 = '') {
   const url = new URL(address);
   url.search = '';
   url.hash = '';
   if (shareId) url.searchParams.set('s', shareId);
   const safeMusicUrl = typeof musicUrl === 'string' ? musicUrl.trim() : '';
-  if (safeMusicUrl.startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')) {
-    url.searchParams.set('music', safeMusicUrl);
-  }
+  if (safeMusicUrl.startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')) url.searchParams.set('music', safeMusicUrl);
+  const safeMusicUrl2 = typeof musicUrl2 === 'string' ? musicUrl2.trim() : '';
+  if (safeMusicUrl2.startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')) url.searchParams.set('music2', safeMusicUrl2);
   return url.href;
 }
 

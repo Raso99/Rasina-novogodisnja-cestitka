@@ -95,10 +95,13 @@ export function sanitizeManifest(value, shareId) {
       .slice(0, 12)
       .map((line) => text(line, 80)),
   };
-  const musicUrl = rawBlessing.musicUrl;
   const allowedMusicPrefix = 'https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/';
-  if (typeof musicUrl === 'string' && musicUrl.startsWith(allowedMusicPrefix) && musicUrl.length <= 2048) {
-    blessing.musicUrl = musicUrl;
+  const musicUrls = (Array.isArray(rawBlessing.musicUrls) ? rawBlessing.musicUrls : (typeof rawBlessing.musicUrl === 'string' ? [rawBlessing.musicUrl] : []))
+    .filter((url) => typeof url === 'string' && url.startsWith(allowedMusicPrefix) && url.length <= 2048)
+    .slice(0, 2);
+  if (musicUrls.length) {
+    blessing.musicUrls = musicUrls;
+    blessing.musicUrl = musicUrls[0];
   }
   for (const [key, max] of [['sender', 16], ['fireworkText', 24]]) {
     const value = rawBlessing[key];

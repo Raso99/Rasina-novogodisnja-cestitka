@@ -29,6 +29,8 @@ export class SoundEngine {
     this.readyToPlay = !options.deferStart;
     this.currentTrackIdx = 0;
     this.customTrackUrl = '';
+    this.customTrackUrls = [];
+    this.customTrackIndex = 0;
     this.noteStep = 0;
     this.musicTimer = 0;
     this.suspendedByPage = false;
@@ -418,26 +420,36 @@ export class SoundEngine {
   }
 
   setCustomTrack(url) {
-    const nextUrl = typeof url === 'string' ? url.trim() : '';
-    const changed = nextUrl !== this.customTrackUrl;
+    this.setCustomTracks(url ? [url] : [], 0);
+  }
+
+  setCustomTracks(urls, startIndex = 0) {
+    const nextUrls = [...new Set((Array.isArray(urls) ? urls : []).filter((url) =>
+      typeof url === 'string' && url.trim().startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')
+    ).map((url) => url.trim()))].slice(0, 2);
+    const nextUrl = nextUrls[0] || '';
+    const changed = nextUrls.join('|') !== this.customTrackUrls.join('|') || (nextUrls.length > 1 && this.customTrackIndex !== (startIndex % nextUrls.length));
+    this.customTrackUrls = nextUrls;
     this.customTrackUrl = nextUrl;
+    this.customTrackIndex = nextUrls.length ? Math.max(0, Math.floor(startIndex) % nextUrls.length) : 0;
     if (changed) {
       this._audioTrackFailed.clear();
       this.stopMusicPlayback({ resetTime: true });
     }
-    if (this.customTrackUrl && this.enabled && this.readyToPlay && !this.suspendedByPage) {
+    if (nextUrls.length && this.enabled && this.readyToPlay && !this.suspendedByPage) {
       this._startAudioTrack(this.currentTrack, { fromGesture: false });
-    } else if (!this.customTrackUrl && this.enabled && this.readyToPlay && !this.suspendedByPage) {
+    } else if (!nextUrls.length && this.enabled && this.readyToPlay && !this.suspendedByPage) {
       this.startMusicPlayback();
     }
     this._emitChange();
   }
 
   _getTrackAudioUrls(track) {
-    // A shared greeting's uploaded song must be the only selected track.
-    // Do not silently fall back to the site's default Christmas playlist.
-    if (this.customTrackUrl) {
-      return this._audioTrackFailed.has(this.customTrackUrl) ? [] : [this.customTrackUrl];
+    // A greeting uses only its own uploaded songs, in the selected opening order.
+    if (this.customTrackUrls.length) {
+      return this.customTrackUrls.map((_, offset) =>
+        this.customTrackUrls[(this.customTrackIndex + offset) % this.customTrackUrls.length]
+      ).filter((url) => !this._audioTrackFailed.has(url));
     }
     const raw = Array.isArray(track?.audioUrls)
       ? track.audioUrls
@@ -467,7 +479,7 @@ export class SoundEngine {
       this._trackAudio = el;
       const existingSrc = reuseDom ? (domAudio.getAttribute?.('src') || '') : url;
       this._trackAudioUrl = existingSrc;
-      el.loop = true;
+      el.loop = !this.customTrackUrls.length || this.customTrackUrls.length < 2;
       el.preload = 'auto';
       el.playsInline = true;
       el.volume = this._fireworksDuckActive ? this._duckAudioVolume : this._trackBaseVolume;
@@ -496,6 +508,12 @@ export class SoundEngine {
         }
       });
       el.addEventListener?.('canplay', clearStall);
+      el.addEventListener?.('ended', () => {
+        if (!this.enabled || this.suspendedByPage || this.customTrackUrls.length < 2) return;
+        this.customTrackIndex = (this.customTrackIndex + 1) % this.customTrackUrls.length;
+        this._audioTrackFailed.clear();
+        this._startAudioTrack(this.currentTrack, { fromGesture: false });
+      });
       el.addEventListener?.('pause', () => {
         if (!this._trackAudioPlaying) return;
         this._trackAudioPlaying = false;

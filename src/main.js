@@ -184,10 +184,15 @@ async function start() {
     errorOverlay.classList.remove('hidden');
     sharedTree = await readTreeShare(sharedId);
     // The share URL carries the custom song so it works even when the older share backend omits musicUrl.
-    const sharedMusicUrl = new URL(location.href).searchParams.get('music') || '';
-    if (sharedMusicUrl.startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')) {
-      sharedTree.blessing = { ...(sharedTree.blessing || {}), musicUrl: sharedMusicUrl };
-    }
+    const shareParams = new URL(location.href).searchParams;
+    const sharedMusicUrls = [shareParams.get('music'), shareParams.get('music2')].filter((url) =>
+      typeof url === 'string' && url.startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')
+    );
+    if (sharedMusicUrls.length) sharedTree.blessing = { ...(sharedTree.blessing || {}), musicUrl: sharedMusicUrls[0], musicUrls: sharedMusicUrls };
+    const orderKey = 'galaxy_tree_music_order_' + sharedId;
+    const startIndex = Number(localStorage.getItem(orderKey) || 0) % Math.max(1, sharedTree.blessing?.musicUrls?.length || (sharedTree.blessing?.musicUrl ? 1 : 0));
+    if ((sharedTree.blessing?.musicUrls?.length || 0) > 1) localStorage.setItem(orderKey, String((startIndex + 1) % 2));
+    sharedTree.blessing = { ...(sharedTree.blessing || {}), musicStartIndex: startIndex };
     errorOverlay.classList.add('hidden');
   }
   let controls = null;

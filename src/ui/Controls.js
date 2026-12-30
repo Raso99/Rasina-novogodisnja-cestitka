@@ -101,6 +101,8 @@ export class Controls {
     this.inputBlessingSender = document.getElementById('input-blessing-sender');
     this.inputBlessingFirework = document.getElementById('input-blessing-firework');
     this.inputBlessingMusic = document.getElementById('input-blessing-music');
+    this.inputBlessingMusic2 = document.getElementById('input-blessing-music-2');
+    this.pendingBlessingMusicUrls = ['', ''];
     this.blessingMusicStatus = document.getElementById('blessing-music-status');
     this._resetBlessingToDefault = false;
     this.pendingBlessingMusicUrl = '';
@@ -111,7 +113,7 @@ export class Controls {
     this.btnBlessingCancel = document.getElementById('btn-blessing-cancel');
 
     this.blessing = sharedTree ? sharedTree.blessing : this._loadBlessing();
-    this.sound?.setCustomTrack?.(this.blessing?.musicUrl || '');
+    this.sound?.setCustomTracks?.(this.blessing?.musicUrls?.length ? this.blessing.musicUrls : (this.blessing?.musicUrl ? [this.blessing.musicUrl] : []), this.blessing?.musicStartIndex || 0);
     this._preloadBlessingFonts(this.blessing);
 
     this.themeButtons = new Map();
@@ -181,6 +183,7 @@ export class Controls {
             sender: typeof parsed.sender === 'string' ? parsed.sender : '',
             fireworkText: typeof parsed.fireworkText === 'string' ? parsed.fireworkText : '',
             musicUrl: typeof parsed.musicUrl === 'string' ? parsed.musicUrl : '',
+            musicUrls: Array.isArray(parsed.musicUrls) ? parsed.musicUrls.filter((url) => typeof url === 'string').slice(0, 2) : [],
           };
         }
       }
@@ -213,12 +216,10 @@ export class Controls {
     this._resetBlessingToDefault = false;
     this.btnBlessingSave.disabled = false;
     this.btnBlessingSave.textContent = 'Сачувај и затвори';
-    const selectedMusic = this.inputBlessingMusic.files?.[0];
-    this.blessingMusicStatus.textContent = selectedMusic
-      ? `Изабрана песма: ${selectedMusic.name}`
-      : this.blessing.musicUrl
-        ? 'MP3 песма је постављена ✅ Можете изабрати другу ако желите да је замените.'
-        : 'Ако не изаберете песму, свираће постојећа музика.';
+    const existingSongs = this.blessing.musicUrls?.length ? this.blessing.musicUrls : (this.blessing.musicUrl ? [this.blessing.musicUrl] : []);
+    this.blessingMusicStatus.textContent = existingSongs.length
+      ? `Постављено песама: ${existingSongs.length} ✅ Можете изабрати до две нове песме.`
+      : 'Ako ne izaberete pesmu, sviraće postojeća muzika.';
     this.blessingModal.classList.remove('hidden');
     this.inputBlessingBody.focus();
   }
@@ -920,16 +921,16 @@ export class Controls {
     this.blessingModal?.addEventListener('click', (e) => {
       if (e.target === this.blessingModal) this.closeBlessingModal();
     });
-    this.inputBlessingMusic?.addEventListener('change', async () => {
-      const file = this.inputBlessingMusic.files?.[0];
+    const uploadBlessingSong = async (input, slot) => {
+      const file = input?.files?.[0];
       if (!file) return;
 
-      this.pendingBlessingMusicUrl = '';
+      this.pendingBlessingMusicUrls[slot] = '';
       this._resetBlessingToDefault = false;
       const uploadId = ++this.blessingMusicUploadId;
       if (file.size > 10 * 1024 * 1024) {
         this.blessingMusicStatus.textContent = 'Песма је већа од 10 MB. Изаберите мању MP3 датотеку.';
-        this.inputBlessingMusic.value = '';
+        input.value = '';
         return;
       }
 
@@ -944,12 +945,12 @@ export class Controls {
           }
         });
         if (uploadId !== this.blessingMusicUploadId) return;
-        this.pendingBlessingMusicUrl = musicUrl;
+        this.pendingBlessingMusicUrls[slot] = musicUrl;
         this.blessingMusicStatus.textContent = 'Песма је успешно отпремљена ✅ Сада притисните „Сачувај и затвори“.';
       } catch (error) {
         if (uploadId !== this.blessingMusicUploadId) return;
         this.blessingMusicStatus.textContent = error?.message || 'Отпремање песме није успело. Покушајте поново.';
-        this.inputBlessingMusic.value = '';
+        input.value = '';
       } finally {
         if (uploadId === this.blessingMusicUploadId) {
           this.blessingMusicUploading = false;
@@ -957,13 +958,16 @@ export class Controls {
           this.btnBlessingSave.textContent = 'Сачувај и затвори';
         }
       }
-    });
+    };
+    this.inputBlessingMusic?.addEventListener('change', () => uploadBlessingSong(this.inputBlessingMusic, 0));
+    this.inputBlessingMusic2?.addEventListener('change', () => uploadBlessingSong(this.inputBlessingMusic2, 1));
     this.btnBlessingReset?.addEventListener('click', () => {
       this.blessingMusicUploadId += 1;
       this.blessingMusicUploading = false;
-      this.pendingBlessingMusicUrl = '';
+      this.pendingBlessingMusicUrls = ['', ''];
       this._resetBlessingToDefault = true;
       this.inputBlessingMusic.value = '';
+      if (this.inputBlessingMusic2) this.inputBlessingMusic2.value = '';
       this.btnBlessingSave.disabled = false;
       this.btnBlessingSave.textContent = 'Сачувај и затвори';
       this.blessingMusicStatus.textContent = 'Вратиће се подразумевана музика.';
@@ -977,8 +981,8 @@ export class Controls {
         this.blessingMusicStatus.textContent = 'Сачекајте да се отпремање песме заврши.';
         return;
       }
-      const file = this.inputBlessingMusic.files?.[0];
-      if (file && !this.pendingBlessingMusicUrl && !this._resetBlessingToDefault) {
+      const files = [this.inputBlessingMusic.files?.[0], this.inputBlessingMusic2?.files?.[0]];
+      if (files.some((file, index) => file && !this.pendingBlessingMusicUrls[index]) && !this._resetBlessingToDefault) {
         this.blessingMusicStatus.textContent = 'Песма још није отпремљена. Изаберите је поново.';
         return;
       }
@@ -986,9 +990,9 @@ export class Controls {
       this.btnBlessingSave.disabled = true;
       this.btnBlessingSave.textContent = 'Чување…';
       try {
-        const musicUrl = this._resetBlessingToDefault
-          ? ''
-          : (this.pendingBlessingMusicUrl || this.blessing.musicUrl || '');
+        const oldUrls = this.blessing.musicUrls?.length ? this.blessing.musicUrls : (this.blessing.musicUrl ? [this.blessing.musicUrl] : []);
+        const musicUrls = this._resetBlessingToDefault ? [] : [0, 1].map((index) => this.pendingBlessingMusicUrls[index] || oldUrls[index] || '').filter(Boolean);
+        const musicUrl = musicUrls[0] || '';
         const to = this.inputBlessingTo.value.trim();
         const lines = this.inputBlessingBody.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
         this.blessing = {
@@ -996,11 +1000,13 @@ export class Controls {
           sender: this.inputBlessingSender.value.trim(),
           fireworkText: this.inputBlessingFirework.value.trim(),
           musicUrl,
+          musicUrls,
         };
         localStorage.setItem(BLESSING_STORAGE_KEY, JSON.stringify(this.blessing));
-        this.sound?.setCustomTrack?.(musicUrl);
-        this.pendingBlessingMusicUrl = '';
+        this.sound?.setCustomTracks?.(musicUrls, 0);
+        this.pendingBlessingMusicUrls = ['', ''];
         this.inputBlessingMusic.value = '';
+        if (this.inputBlessingMusic2) this.inputBlessingMusic2.value = '';
         this.closeBlessingModal();
         if (this.experience.mode !== 'TREE') this.experience.setMode('TREE');
         if (this.experience.introCompleted) this.playIntroPoetry();
