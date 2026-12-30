@@ -374,11 +374,18 @@ export class Controls {
 
     // Najpre napravi kompletan prazan raspored pisma prema celom tekstu.
     // Tako papir odmah dobija prirodnu visinu sadržaja, a tekst se dopisuje u njega.
-    const lineElements = lines.map(() => {
+    const lineElements = lines.map((text) => {
       const line = document.createElement('div');
       line.className = 'poetry-line';
+      const placeholder = document.createElement('span');
+      placeholder.className = 'poetry-placeholder';
+      placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.textContent = text || '\u00a0';
+      const typed = document.createElement('span');
+      typed.className = 'poetry-typed';
+      line.append(placeholder, typed);
       this.poetryLinesEl.appendChild(line);
-      return line;
+      return { line, typed };
     });
 
     this.introPoetry.classList.remove('hidden', 'is-fading');
@@ -393,7 +400,8 @@ export class Controls {
     let charIndex = 0;
     let phase = 'to';
     let currentLineChars = [];
-    const typeDelay = 55;
+    // Sporije ispisivanje u oba režima: autor i primalac koriste isti tok.
+    const typeDelay = 115;
 
     const finishTyping = () => {
       cursor.remove();
@@ -443,11 +451,11 @@ export class Controls {
 
       while (lineIndex < lines.length) {
         const lineChars = Array.from(lines[lineIndex] || '');
-        const lineEl = lineElements[lineIndex];
+        const { line: lineEl, typed } = lineElements[lineIndex];
         if (charIndex < lineChars.length) {
           currentLineChars.push(lineChars[charIndex++]);
-          lineEl.textContent = currentLineChars.join('');
-          lineEl.appendChild(cursor);
+          typed.textContent = currentLineChars.join('');
+          typed.appendChild(cursor);
           // Prati ispisivanje i pomeraj samo kada je kursor stigao do dna papira.
           const letter = this.poetryLetter;
           if (letter.scrollHeight - letter.scrollTop - letter.clientHeight < 72) {
