@@ -1719,5 +1719,9 @@ body.shared-mode .poetry-letter {
   user-select: text;
 }
 body.shared-mode .poetry-letter {
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: pan-y;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
