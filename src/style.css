@@ -1576,8 +1576,8 @@ body.gesture-active .sound-toggle {
 .welcome-tap {
   position: absolute;
   left: 50%;
-  top: 72.5%;
-  width: clamp(68px, 22%, 190px);
+  top: 62.5%;
+  width: clamp(110px, 12%, 160px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   display: block;
@@ -1601,6 +1601,14 @@ body.gesture-active .sound-toggle {
 @keyframes welcome-orbit-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .welcome-tap {
+    top: 62.5%;
+    width: 22%;
+    max-width: 150px;
+    min-width: 76px;
+  }
 }
 @keyframes welcome-snow-drift {
   from { transform: translate3d(-2%, -3%, 0); }
