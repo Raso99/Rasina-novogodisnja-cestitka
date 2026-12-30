@@ -160,11 +160,15 @@ export async function requestTreeShare(input) {
   }
 }
 
-export function treeShareUrl(shareId, address = location.href) {
+export function treeShareUrl(shareId, address = location.href, musicUrl = '') {
   const url = new URL(address);
   url.search = '';
   url.hash = '';
   if (shareId) url.searchParams.set('s', shareId);
+  const safeMusicUrl = typeof musicUrl === 'string' ? musicUrl.trim() : '';
+  if (safeMusicUrl.startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')) {
+    url.searchParams.set('music', safeMusicUrl);
+  }
   return url.href;
 }
 
