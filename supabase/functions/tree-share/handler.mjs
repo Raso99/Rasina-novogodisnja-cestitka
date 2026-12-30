@@ -165,7 +165,13 @@ export async function handleTreeShareAction(input, db, sourceHash = '') {
       snapshot: {
         version: 1,
         greeting: snapshot.greeting || 'Merry Christmas',
-        blessing: snapshot.blessing || { to: '', lines: [] },
+        blessing: {
+          to: snapshot.blessing?.to || '',
+          lines: Array.isArray(snapshot.blessing?.lines) ? snapshot.blessing.lines : [],
+          sender: snapshot.blessing?.sender || '',
+          fireworkText: snapshot.blessing?.fireworkText || '',
+          musicUrl: typeof snapshot.blessing?.musicUrl === 'string' ? snapshot.blessing.musicUrl : '',
+        },
         themeId: snapshot.themeId || 'pinkGold',
         photos,
       },
