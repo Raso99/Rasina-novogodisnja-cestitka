@@ -923,10 +923,6 @@ export class Controls {
     });
     this.btnBlessingSave?.addEventListener('click', async () => {
       const file = this.inputBlessingMusic.files?.[0];
-      if (file && !/\.mp3$/i.test(file.name)) {
-        this.blessingMusicStatus.textContent = 'Изаберите датотеку са .mp3 наставком.';
-        return;
-      }
       if (file && file.size > 10 * 1024 * 1024) {
         this.blessingMusicStatus.textContent = 'Песма је већа од 10 MB. Изаберите мању MP3 датотеку.';
         return;
