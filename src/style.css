@@ -1575,8 +1575,8 @@ body.gesture-active .sound-toggle {
 }
 .welcome-tap {
   position: absolute;
-  left: 50%;
-  top: calc(60.5% + 10px);
+  left: calc(50% + 2px);
+  top: calc(60.5% + 6px);
   width: clamp(100px, 10.5%, 145px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -1604,7 +1604,7 @@ body.gesture-active .sound-toggle {
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .welcome-tap {
-    top: calc(60.5% + 10px);
+    top: calc(60.5% + 6px);
     width: 19.5%;
     max-width: 138px;
     min-width: 70px;
