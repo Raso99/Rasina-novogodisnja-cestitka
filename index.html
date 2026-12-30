@@ -20,11 +20,15 @@
 <body class="intro-pending">
   <div id="welcome-gate" class="welcome-gate" role="button" tabindex="0" aria-label="Dodirnite ekran da pokrenete čestitku">
     <div class="welcome-card">
-      <div class="welcome-star">✦</div>
+      <div class="welcome-garland" aria-hidden="true">❄︎  🌲  🔴  ✨  🟡  🌲  🎀  🌲  🟡  ✨  🔴  🌲  ❄︎</div>
+      <div class="welcome-star" aria-hidden="true">✦</div>
       <h2>Dobrodošli</h2>
-      <p class="welcome-action">Додирните екран да започнете</p>
+      <p class="welcome-action">Dodirnite kako biste pogledali čestitku</p>
       <span class="welcome-tap" aria-hidden="true">
-        <svg viewBox="0 0 64 64" focusable="false">
+        <svg class="welcome-orbit" viewBox="0 0 120 120" focusable="false">
+          <circle class="welcome-orbit-arcs" cx="60" cy="60" r="49" />
+        </svg>
+        <svg class="welcome-fingerprint" viewBox="0 0 64 64" focusable="false">
           <path d="M32 6C18.1 6 7 17.1 7 30.8c0 7.4 2.2 13.2 6.2 18.1"/>
           <path d="M32 12C21.4 12 13 20.5 13 30.8c0 6.2 1.8 11.1 5.1 15.2"/>
           <path d="M32 18c-7.3 0-13 5.7-13 12.8 0 5.1 1.5 9 4.2 12.4"/>
