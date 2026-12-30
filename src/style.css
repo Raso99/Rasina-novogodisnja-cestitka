@@ -1548,12 +1548,16 @@ body.gesture-active .sound-toggle {
 }
 .welcome-card::before {
   content: ""; position: absolute; inset: -9px; border-radius: 27px; pointer-events: none;
-  border: 2px dashed rgba(225,177,82,.9);
+  border: 0;
   box-shadow: 0 0 5px rgba(255,220,130,.5), inset 0 0 5px rgba(255,220,130,.25);
   background:
     radial-gradient(circle, #fffef0 0 1.8px, #ffe18a 2.5px, rgba(255,190,75,.35) 4px, transparent 6px) 0 0 / 31px 25px repeat,
     radial-gradient(circle, #fff8d9 0 1.5px, #f5bd55 2.5px, transparent 5px) 15px 12px / 31px 25px repeat;
-  padding: 5px;
+  padding: 6px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
   animation: welcome-lights 1.35s ease-in-out infinite alternate;
 }
 .welcome-card::after {
@@ -1566,12 +1570,12 @@ body.gesture-active .sound-toggle {
 .welcome-card .welcome-action { margin-top: 28px; color: #f3cf86; font: 600 14px/1.5 system-ui,sans-serif; letter-spacing: .04em; }
 .welcome-tap {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 43px; height: 43px; margin-top: 12px;
+  width: 58px; height: 58px; margin-top: 12px;
   color: #fff9e9; animation: welcome-fingerprint 2s ease-in-out infinite;
 }
 .welcome-tap svg {
-  display: block; width: 37px; height: 37px;
-  fill: none; stroke: currentColor; stroke-width: 1.8;
+  display: block; width: 52px; height: 52px;
+  fill: none; stroke: currentColor; stroke-width: 1.55;
   stroke-linecap: round; stroke-linejoin: round;
 }
 @keyframes welcome-fingerprint {
