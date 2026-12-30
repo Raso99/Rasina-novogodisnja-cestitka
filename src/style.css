@@ -1504,3 +1504,16 @@ body.gesture-active .sound-toggle {
   scale: 0.72;
   border-width: 2px;
 }
+
+
+/* Lagani sloj snega iznad 3D scene, bez ometanja dodira i klikova. */
+#snowfall {
+  position: fixed;
+  inset: 0;
+  width: calc(100 * var(--view-w));
+  height: calc(100 * var(--view-h));
+  height: 100dvh;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
