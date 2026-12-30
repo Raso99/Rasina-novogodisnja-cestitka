@@ -1593,24 +1593,21 @@ body.gesture-active .sound-toggle {
   height: 100%;
   overflow: visible;
 }
-.welcome-orbit-arcs {
+.welcome-orbit-arc {
   fill: none;
   stroke: #fff0a5;
-  stroke-width: 1.55;
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 45 44;
-  stroke-dashoffset: 0;
-  transform: rotate(-22.5deg);
-  transform-origin: 60px 60px;
-  filter: drop-shadow(0 0 2px #fff7c9) drop-shadow(0 0 6px #ffbd3f);
-  animation: welcome-arcs-scan 2.8s linear infinite, welcome-arcs-glow 1.4s ease-in-out infinite alternate;
+  opacity: .5;
+  filter: drop-shadow(0 0 2px #fff7c9) drop-shadow(0 0 5px #ffbd3f);
+  animation: welcome-arc-pulse 2.4s ease-in-out infinite;
 }
-@keyframes welcome-arcs-scan {
-  to { stroke-dashoffset: -89; }
-}
-@keyframes welcome-arcs-glow {
-  from { opacity: .45; }
-  to { opacity: 1; }
+.arc-two { animation-delay: .6s; }
+.arc-three { animation-delay: 1.2s; }
+.arc-four { animation-delay: 1.8s; }
+@keyframes welcome-arc-pulse {
+  0%, 100% { opacity: .28; filter: drop-shadow(0 0 1px #fff7c9); }
+  50% { opacity: 1; filter: drop-shadow(0 0 3px #fff7c9) drop-shadow(0 0 8px #ffbd3f); }
 }
 @keyframes welcome-snow-drift {
   from { transform: translate3d(-2%, -3%, 0); }
@@ -1618,5 +1615,5 @@ body.gesture-active .sound-toggle {
 }
 @media (prefers-reduced-motion: reduce) {
   .welcome-gate::before,
-  .welcome-orbit-arcs { animation: none; }
+  .welcome-orbit-arc { animation: none; opacity: .8; }
 }
