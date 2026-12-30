@@ -106,8 +106,8 @@ export class Controls {
     this.blessingMusicStatus = document.getElementById('blessing-music-status');
     this._resetBlessingToDefault = false;
     this.pendingBlessingMusicUrl = '';
-    this.blessingMusicUploadId = 0;
-    this.blessingMusicUploading = false;
+    this.blessingMusicUploadIds = [0, 0];
+    this.blessingMusicUploadingSlots = [false, false];
     this.btnBlessingSave = document.getElementById('btn-blessing-save');
     this.btnBlessingReset = document.getElementById('btn-blessing-reset');
     this.btnBlessingCancel = document.getElementById('btn-blessing-cancel');
@@ -927,24 +927,24 @@ export class Controls {
 
       this.pendingBlessingMusicUrls[slot] = '';
       this._resetBlessingToDefault = false;
-      const uploadId = ++this.blessingMusicUploadId;
+      const uploadId = ++this.blessingMusicUploadIds[slot];
       if (file.size > 10 * 1024 * 1024) {
         this.blessingMusicStatus.textContent = 'Песма је већа од 10 MB. Изаберите мању MP3 датотеку.';
         input.value = '';
         return;
       }
 
-      this.blessingMusicUploading = true;
+      this.blessingMusicUploadingSlots[slot] = true;
       this.btnBlessingSave.disabled = true;
       this.btnBlessingSave.textContent = 'Отпремање песме…';
       this.blessingMusicStatus.textContent = `Отпремање MP3 песме: 0% · ${file.name}`;
       try {
         const musicUrl = await uploadBlessingMusic(file, (percent) => {
-          if (uploadId === this.blessingMusicUploadId) {
+          if (uploadId === this.blessingMusicUploadIds[slot]) {
             this.blessingMusicStatus.textContent = `Отпремање MP3 песме: ${percent}%`;
           }
         });
-        if (uploadId !== this.blessingMusicUploadId) return;
+        if (uploadId !== this.blessingMusicUploadIds[slot]) return;
         this.pendingBlessingMusicUrls[slot] = musicUrl;
         this.blessingMusicStatus.textContent = 'Песма је успешно отпремљена ✅ Сада притисните „Сачувај и затвори“.';
       } catch (error) {
@@ -953,7 +953,7 @@ export class Controls {
         input.value = '';
       } finally {
         if (uploadId === this.blessingMusicUploadId) {
-          this.blessingMusicUploading = false;
+          this.blessingMusicUploadingSlots[slot] = false;
           this.btnBlessingSave.disabled = false;
           this.btnBlessingSave.textContent = 'Сачувај и затвори';
         }
@@ -962,8 +962,8 @@ export class Controls {
     this.inputBlessingMusic?.addEventListener('change', () => uploadBlessingSong(this.inputBlessingMusic, 0));
     this.inputBlessingMusic2?.addEventListener('change', () => uploadBlessingSong(this.inputBlessingMusic2, 1));
     this.btnBlessingReset?.addEventListener('click', () => {
-      this.blessingMusicUploadId += 1;
-      this.blessingMusicUploading = false;
+      this.blessingMusicUploadIds = this.blessingMusicUploadIds.map((id) => id + 1);
+      this.blessingMusicUploadingSlots = [false, false];
       this.pendingBlessingMusicUrls = ['', ''];
       this._resetBlessingToDefault = true;
       this.inputBlessingMusic.value = '';
@@ -977,7 +977,7 @@ export class Controls {
       this.inputBlessingFirework.value = '';
     });
     this.btnBlessingSave?.addEventListener('click', async () => {
-      if (this.blessingMusicUploading) {
+      if (this.blessingMusicUploadingSlots.some(Boolean)) {
         this.blessingMusicStatus.textContent = 'Сачекајте да се отпремање песме заврши.';
         return;
       }
