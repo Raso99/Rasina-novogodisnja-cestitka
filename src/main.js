@@ -290,7 +290,7 @@ async function start() {
     experience.startIntro();
     window.setTimeout(() => welcomeGate.remove(), 850);
   };
-  welcomeGate.querySelector('.welcome-tap')?.addEventListener('pointerdown', beginWelcome, { once: true });
+  welcomeGate.querySelector('.welcome-card')?.addEventListener('pointerdown', beginWelcome, { once: true });
   welcomeGate.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); beginWelcome(); }
   });
