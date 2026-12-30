@@ -284,6 +284,20 @@ async function start() {
   const beginWelcome = () => {
     if (welcomeStarted) return;
     welcomeStarted = true;
+    const sparkBurst = document.createElement('span');
+    sparkBurst.className = 'welcome-spark-burst';
+    sparkBurst.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 24; i++) {
+      const spark = document.createElement('i');
+      const angle = (i * 15) + (Math.random() * 8 - 4);
+      const distance = 58 + Math.random() * 82;
+      spark.style.setProperty('--spark-angle', angle + 'deg');
+      spark.style.setProperty('--spark-distance', distance + 'px');
+      spark.style.setProperty('--spark-delay', (Math.random() * 65) + 'ms');
+      spark.style.setProperty('--spark-length', (7 + Math.random() * 10) + 'px');
+      sparkBurst.append(spark);
+    }
+    welcomeGate.querySelector('.welcome-card')?.append(sparkBurst);
     welcomeGate.classList.add('is-opening');
     welcomeGate.classList.add('is-leaving');
     stopWelcomeSnowfall();
