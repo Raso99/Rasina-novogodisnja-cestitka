@@ -413,15 +413,10 @@ export class Controls {
       t += 260;
     });
 
-    // Deljena čestitka ostaje otvorena primaocu: ne sklanjaj papir
-    // automatski, kako bi mogao da pročita i skroluje ceo tekst.
+    // Isti završetak u editoru i pregledu: ceo tekst se ispiše,
+    // sačeka se 2 sekunde, a zatim se papir animirano zatvara.
     schedule(() => {
       cursor.remove();
-      if (this.shared) {
-        this._setOpeningPlaying(false);
-        return;
-      }
-      // Kod autora: nakon poslednjeg slova sačekaj 2 sekunde, pa skloni papir.
       this.introPoetry.classList.add('is-fading');
       this.introPoetry.classList.remove('is-visible');
       schedule(async () => {
