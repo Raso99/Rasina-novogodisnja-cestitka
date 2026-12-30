@@ -89,6 +89,7 @@ export function sanitizeManifest(value, shareId) {
 
   const greeting = text(value.greeting, 60).replace(/\s+/g, ' ').trim() || 'Merry Christmas';
   const rawBlessing = value.blessing && typeof value.blessing === 'object' ? value.blessing : {};
+  // Keep shared blessing text long enough for full recipient-side reading.
   const blessing = {
     to: text(rawBlessing.to, 40),
     lines: (Array.isArray(rawBlessing.lines) ? rawBlessing.lines : [])
