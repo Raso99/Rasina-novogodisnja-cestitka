@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const DISTANCE = 8;
 const FOV = 36;
 const VIEW_HEIGHT = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-const SHOT_SECONDS = 6.20;
+const SHOT_SECONDS = 8.20;
 const LAUNCH_SECONDS = 0.64;
 const STAGGER_SECONDS = 1;
 const PHOTO_CUTOFF = 1.2;
@@ -108,15 +108,16 @@ varying float v_alpha;
 void main() {
   float seed = position.z;
   float form = smoothstep(${LAUNCH_SECONDS}, 1.72, u_age);
-  float release = smoothstep(3.20 + seed * 0.22, ${SHOT_SECONDS}, u_age);
+  float release = smoothstep(4.55 + seed * 0.28, 7.55, u_age);
   float burst = sin(form * 3.14159265);
   vec2 uv = position.xy;
   vec2 direction = normalize(uv + vec2(0.001));
   vec2 tremble = vec2(sin(seed * 73.0 + u_age * 3.0), cos(seed * 47.0 + u_age * 2.4));
-  vec2 spread = uv * (mix(0.14, 1.0, form) + (0.28 * burst + 0.11 * release) * u_motion);
+  vec2 spread = uv * (mix(0.14, 1.0, form) + (0.28 * burst + 0.30 * release) * u_motion);
   spread += (direction * (seed - 0.35) * 0.12 * burst
     + tremble * (mix(0.003, 0.00045, u_detail) + 0.014 * release)) * u_motion;
-  spread.y -= 0.06 * release * u_motion;
+  spread.x += sin(seed * 39.0 + u_age * 2.1) * 0.075 * release * u_motion;
+  spread.y -= 0.46 * release * release * u_motion;
   float luma = dot(aColor, vec3(0.2126, 0.7152, 0.0722));
   float relief = (0.17 * luma + 0.045 * (seed - 0.5)) * mix(1.0, 0.10, u_detail)
     + 0.16 * burst * (seed - 0.5);
