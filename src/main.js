@@ -75,6 +75,11 @@ async function start() {
     errorText.textContent = 'Učitavanje fotografija i čestitke…';
     errorOverlay.classList.remove('hidden');
     sharedTree = await readTreeShare(sharedId);
+    // The share URL carries the custom song so it works even when the older share backend omits musicUrl.
+    const sharedMusicUrl = new URL(location.href).searchParams.get('music') || '';
+    if (sharedMusicUrl.startsWith('https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/')) {
+      sharedTree.blessing = { ...(sharedTree.blessing || {}), musicUrl: sharedMusicUrl };
+    }
     errorOverlay.classList.add('hidden');
   }
   let controls = null;
