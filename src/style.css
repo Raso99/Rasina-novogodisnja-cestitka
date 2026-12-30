@@ -1701,3 +1701,15 @@ body.gesture-active .sound-toggle {
 @media (prefers-reduced-motion: reduce) {
   .welcome-spark-burst i { animation-duration: .25s; }
 }
+
+
+/* Deljena čestitka je zaključana za primaoca — tekst može samo da se čita. */
+body.shared-mode .greeting,
+body.shared-mode .poetry-letter {
+  cursor: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+body.shared-mode .poetry-letter {
+  pointer-events: none;
+}

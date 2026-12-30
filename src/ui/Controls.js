@@ -136,6 +136,13 @@ export class Controls {
       this.greetingEl.removeAttribute('title');
       this.greetingEl.removeAttribute('aria-label');
       this.poetryLetter.removeAttribute('title');
+      // Deljena čestitka je samo za čitanje: primaoc ne može menjati naslov ili poruku.
+      this.greetingEl.contentEditable = 'false';
+      this.greetingEl.setAttribute('aria-readonly', 'true');
+      this.greetingEl.tabIndex = -1;
+      this.poetryLetter.contentEditable = 'false';
+      this.poetryLetter.setAttribute('aria-readonly', 'true');
+      this.poetryLetter.tabIndex = -1;
       document.getElementById('photo-edit-actions').classList.add('hidden');
       const makeTree = document.getElementById('make-own-tree');
       makeTree.href = treeShareUrl();
