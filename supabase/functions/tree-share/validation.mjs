@@ -92,8 +92,8 @@ export function sanitizeManifest(value, shareId) {
   const blessing = {
     to: text(rawBlessing.to, 40),
     lines: (Array.isArray(rawBlessing.lines) ? rawBlessing.lines : [])
-      .slice(0, 12)
-      .map((line) => text(line, 80)),
+      .slice(0, 100)
+      .map((line) => text(line, 2000)),
   };
   const allowedMusicPrefix = 'https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/';
   const musicUrls = (Array.isArray(rawBlessing.musicUrls) ? rawBlessing.musicUrls : (typeof rawBlessing.musicUrl === 'string' ? [rawBlessing.musicUrl] : []))
