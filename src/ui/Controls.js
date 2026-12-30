@@ -205,7 +205,7 @@ export class Controls {
     this.blessingMusicStatus.textContent = selectedMusic
       ? `Изабрана песма: ${selectedMusic.name}`
       : this.blessing.musicUrl
-        ? 'MP3 песма је сачувана уз честитку. Изаберите другу да је замените.'
+        ? 'MP3 песма је постављена ✅ Можете изабрати другу ако желите да је замените.'
         : 'Ако не изаберете песму, свираће постојећа музика.';
     this.blessingModal.classList.remove('hidden');
     this.inputBlessingBody.focus();
@@ -938,6 +938,7 @@ export class Controls {
         if (file) {
           this.blessingMusicStatus.textContent = 'Отпремање MP3 песме…';
           musicUrl = await uploadBlessingMusic(file);
+          this.blessingMusicStatus.textContent = 'Песма је отпремљена и постављена ✅';
         }
         const to = this.inputBlessingTo.value.trim();
         const lines = this.inputBlessingBody.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
