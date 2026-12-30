@@ -35,27 +35,34 @@ function startSnowfall() {
   let frame = 0;
   const flakes = [];
   const mobile = window.matchMedia?.('(max-width: 820px)').matches || navigator.maxTouchPoints > 0;
-  const targetCount = mobile ? 48 : 86;
+  // A dense, layered field: tiny distant grains plus larger nearby flakes.
+  const targetCount = mobile ? 115 : 190;
 
   const random = (min, max) => min + Math.random() * (max - min);
-  const makeFlake = (initial = false) => ({
-    x: random(0, width || window.innerWidth),
-    y: initial ? random(-height, height) : random(-35, -5),
-    radius: random(0.7, mobile ? 2.1 : 2.7),
-    speed: random(18, 54),
-    drift: random(-10, 10),
-    phase: random(0, Math.PI * 2),
-    sway: random(5, 19),
-    alpha: random(0.35, 0.88),
-  });
+  const makeFlake = (initial = false) => {
+    const depth = Math.pow(Math.random(), 1.45);
+    return {
+      x: random(-30, (width || window.innerWidth) + 30),
+      y: initial ? random(-height, height) : random(-45, -8),
+      radius: 0.55 + depth * (mobile ? 2.0 : 2.7),
+      fall: 24 + depth * 76,
+      windFactor: 0.48 + depth * 0.9,
+      phase: random(0, Math.PI * 2),
+      flutter: random(7, 28),
+      alpha: 0.22 + depth * 0.68,
+      depth,
+      angle: random(-0.25, 0.25),
+    };
+  };
 
   const resize = () => {
-    const rect = snowCanvas.getBoundingClientRect();
-    width = Math.max(1, rect.width || window.innerWidth);
-    height = Math.max(1, rect.height || window.innerHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = Math.max(1, window.innerWidth);
+    height = Math.max(1, window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.7);
     snowCanvas.width = Math.round(width * dpr);
     snowCanvas.height = Math.round(height * dpr);
+    snowCanvas.style.width = width + 'px';
+    snowCanvas.style.height = height + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     flakes.length = 0;
     for (let i = 0; i < targetCount; i++) flakes.push(makeFlake(true));
@@ -67,21 +74,44 @@ function startSnowfall() {
       frame = 0;
       return;
     }
-    const dt = Math.min((time - (lastTime || time)) / 1000, 0.04);
+    const dt = Math.min((time - (lastTime || time)) / 1000, 0.035);
     lastTime = time;
     ctx.clearRect(0, 0, width, height);
 
+    // Wind comes in broad, shifting gusts rather than a constant sideways drift.
+    const gust = Math.sin(time * 0.00019) * 48
+      + Math.sin(time * 0.000071 + 1.7) * 34
+      + Math.sin(time * 0.00043 + 0.8) * 17;
+    const gustChange = Math.sin(time * 0.00011 + 2.2) * 0.34;
+
     for (const flake of flakes) {
-      flake.y += flake.speed * dt;
-      flake.x += (flake.drift + Math.sin(time * 0.00055 + flake.phase) * flake.sway) * dt;
-      if (flake.y > height + 8) Object.assign(flake, makeFlake());
-      if (flake.x < -12) flake.x = width + 8;
-      if (flake.x > width + 12) flake.x = -8;
+      const flutter = Math.sin(time * 0.0012 + flake.phase) * flake.flutter;
+      const vx = (gust + flutter + gustChange * 32) * flake.windFactor;
+      const vy = flake.fall;
+      flake.x += vx * dt;
+      flake.y += vy * dt;
+      const speed = Math.hypot(vx, vy);
+      const streak = Math.min(13, speed * 0.075) * (0.35 + flake.depth);
+
+      if (flake.y > height + 24 || flake.x < -45 || flake.x > width + 45) {
+        Object.assign(flake, makeFlake());
+        // Let wind carry replacement flakes in from the upwind edge.
+        if (vx > 0) flake.x = random(-35, width * 0.25);
+        else flake.x = random(width * 0.75, width + 35);
+      }
 
       ctx.beginPath();
-      ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.42)';
-      ctx.shadowBlur = flake.radius > 1.8 ? 5 : 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(255,255,255,${flake.alpha * 0.72})`;
+      ctx.lineWidth = Math.max(0.65, flake.radius * 0.72);
+      ctx.moveTo(flake.x - vx / (speed || 1) * streak, flake.y - vy / (speed || 1) * streak);
+      ctx.lineTo(flake.x, flake.y);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(255,255,255,${flake.alpha})`;
+      ctx.shadowColor = 'rgba(225,240,255,0.72)';
+      ctx.shadowBlur = flake.radius > 1.7 ? 7 : 2.5;
       ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
       ctx.fill();
     }
