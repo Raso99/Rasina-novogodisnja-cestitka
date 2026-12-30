@@ -1,7 +1,7 @@
 import { MUSIC_SUPABASE_URL, MUSIC_SUPABASE_PUBLISHABLE_KEY } from '../config/musicSupabase.js';
 
 export async function uploadBlessingMusic(file, onProgress = () => {}) {
-  if (!file || !/\\.mp3$/i.test(file.name)) {
+  if (!file || !/\.mp3$/i.test(file.name)) {
     throw new Error('Изаберите исправну MP3 датотеку.');
   }
   if (file.size > 10 * 1024 * 1024) throw new Error('MP3 песма мора бити мања од 10 MB.');
