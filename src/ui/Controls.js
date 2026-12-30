@@ -909,7 +909,7 @@ export class Controls {
       this.inputBlessingMusic.value = '';
       this.blessingMusicStatus.textContent = 'Вратиће се подразумевана музика.';
       this.inputBlessingTo.value = DEFAULT_BLESSING.to;
-      this.inputBlessingBody.value = DEFAULT_BLESSING.lines.join('\\n');
+      this.inputBlessingBody.value = DEFAULT_BLESSING.lines.join('\n');
       this.inputBlessingSender.value = '';
       this.inputBlessingFirework.value = '';
     });
@@ -928,7 +928,7 @@ export class Controls {
           musicUrl = await uploadBlessingMusic(file);
         }
         const to = this.inputBlessingTo.value.trim();
-        const lines = this.inputBlessingBody.value.split(/\\r?\\n/).map((s) => s.trim()).filter(Boolean);
+        const lines = this.inputBlessingBody.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
         this.blessing = {
           ...(to || lines.length ? { to, lines } : DEFAULT_BLESSING),
           sender: this.inputBlessingSender.value.trim(),
