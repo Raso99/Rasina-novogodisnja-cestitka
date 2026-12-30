@@ -24,34 +24,44 @@
     <div class="welcome-card">
       <div class="welcome-lights" aria-hidden="true"></div>
       <div class="welcome-garland" aria-hidden="true">
-        <svg viewBox="0 0 1200 250" preserveAspectRatio="none">
+        <svg viewBox="0 0 1200 250" preserveAspectRatio="xMidYMid meet">
           <defs>
-            <linearGradient id="pineNeedle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#547b4d"/><stop offset=".48" stop-color="#1e4b31"/><stop offset="1" stop-color="#092819"/></linearGradient>
-            <radialGradient id="redGlass" cx="30%" cy="22%"><stop stop-color="#fff0c2"/><stop offset=".12" stop-color="#e86b54"/><stop offset=".48" stop-color="#a81726"/><stop offset="1" stop-color="#450914"/></radialGradient>
-            <radialGradient id="goldGlass" cx="28%" cy="20%"><stop stop-color="#fff9d9"/><stop offset=".18" stop-color="#f8d875"/><stop offset=".58" stop-color="#bd7c22"/><stop offset="1" stop-color="#59350d"/></radialGradient>
-            <linearGradient id="bowRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a79"/><stop offset=".3" stop-color="#bd2632"/><stop offset=".75" stop-color="#74101d"/><stop offset="1" stop-color="#e9a34e"/></linearGradient>
+            <linearGradient id="pineDeep" x1="0" y1="0" x2="0.2" y2="1"><stop stop-color="#78916a"/><stop offset=".35" stop-color="#315a38"/><stop offset="1" stop-color="#092719"/></linearGradient>
+            <linearGradient id="pineLight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a2ae78"/><stop offset=".45" stop-color="#456c42"/><stop offset="1" stop-color="#173a27"/></linearGradient>
+            <radialGradient id="redGlass" cx="28%" cy="20%"><stop stop-color="#fff6d8"/><stop offset=".12" stop-color="#ed8871"/><stop offset=".45" stop-color="#b51e2b"/><stop offset="1" stop-color="#480812"/></radialGradient>
+            <radialGradient id="goldGlass" cx="28%" cy="20%"><stop stop-color="#fffde5"/><stop offset=".18" stop-color="#f6d982"/><stop offset=".58" stop-color="#b77b27"/><stop offset="1" stop-color="#51300b"/></radialGradient>
+            <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd89a"/><stop offset=".22" stop-color="#b92b37"/><stop offset=".7" stop-color="#6e101e"/><stop offset="1" stop-color="#e6ad59"/></linearGradient>
+            <filter id="garlandShadow"><feGaussianBlur stdDeviation="5"/></filter>
           </defs>
-          <path class="garland-wire" d="M5 20 C190 225 350 207 600 115 C850 207 1010 225 1195 20"/>
-          <path class="garland-pine" d="M5 20 C190 225 350 207 600 115 C850 207 1010 225 1195 20"/>
-          <g class="garland-branch" fill="none" stroke="url(#pineNeedle)" stroke-linecap="round" stroke-width="8">
-            <path d="M35 45l-27-28m39 40L15 25m55 59L28 35m76 73L58 48m90 93L91 72m112 92-8-78m70 91 10-78m70 64 26-68m64 49 38-61m67 30 43-51m59 14 50-42m65 56 57-34m62 77 62-27m63 96 65-18m56 108 69-9m45 90 67 2m42 70 61 15"/>
-            <path d="M35 45l-9 49m44-10-8 56m62-30-2 62m86-8 14 61m86-48 27 58m89-77 36 55m92-94 49 48m89-118 57 40m85-104 60 27m83-78 62 12m80-47 59-1m61-21 58-13"/>
+          <path d="M0 12 C180 175 350 202 600 112 C850 202 1020 175 1200 12" fill="none" stroke="#000" stroke-width="35" opacity=".45" filter="url(#garlandShadow)"/>
+          <path d="M0 7 C180 170 350 197 600 107 C850 197 1020 170 1200 7" fill="none" stroke="#76512b" stroke-width="8" stroke-linecap="round"/>
+          <path d="M0 7 C180 170 350 197 600 107 C850 197 1020 170 1200 7" fill="none" stroke="#c4a36a" stroke-width="2" stroke-dasharray="3 8"/>
+          <g fill="none" stroke-linecap="round">
+            <g stroke="url(#pineDeep)" stroke-width="10">
+              <path d="M12 20Q130 160 286 184Q215 155 167 80M95 84Q190 205 365 186Q270 165 230 103M225 140Q360 230 515 142Q420 170 363 126M1188 20Q1070 160 914 184Q985 155 1033 80M1105 84Q1010 205 835 186Q930 165 970 103M975 140Q840 230 685 142Q780 170 837 126"/>
+            </g>
+            <g stroke="url(#pineLight)" stroke-width="5">
+              <path d="M25 27l-18 30m34-5-28 26m48-2-32 31m60-6-34 34m62-9-35 37m68-13-31 42m82-16-25 44m90-18-19 42m97-39-9 46m-390-95 42 18m-4 30 47 14m21 1 47 8m35 0 44-4m43-18 42-18m-350-14 38-14m44 26 42-7m49 14 43-13m-30-21 28-32m-9 55 39-25m57-1 42-32m63-5 39-27"/>
+              <path d="M1175 27l18 30m-34-5 28 26m-48-2 32 31m-60-6 34 34m-62-9 35 37m-68-13 31 42m-82-16 25 44m-90-18 19 42m-97-39 9 46m390-95-42 18m4 30-47 14m-21 1-47 8m-35 0-44-4m-43-18-42-18m350-14-38-14m-44 26-42-7m-49 14-43-13m30-21-28-32m9 55-39-25m-57-1-42-32m-63-5-39-27"/>
+            </g>
+            <g stroke="#a2b184" stroke-width="2.5" opacity=".9">
+              <path d="M55 55l-38-4m58 30-44 4m77 36-42 13m97 39-42 23m115-7-18 40m90-34 3 45m98-54 27 38m102-76 43 24m569-87 38-4m-58 30 44 4m-77 36 42 13m-97 39 42 23m-115-7 18 40m-90-34-3 45m-98-54-27 38m-102-76-43 24"/>
+            </g>
           </g>
-          <g class="garland-branch" fill="none" stroke="#719064" stroke-linecap="round" stroke-width="3.5" opacity=".95">
-            <path d="M40 50L7 62m53 22L21 95m89 21-43 17m108 35-42 29m105-34 0 53m75-43 23 50m80-66 42 39m80-92 53 30m75-80 56 21m73-60 62 10m76-38 57-9m67-8 49-20m54 45 49-31"/>
+          <g fill="#8c1725" stroke="#d9ad66" stroke-width="2">
+            <circle cx="255" cy="173" r="6"/><circle cx="270" cy="184" r="6"/><circle cx="285" cy="174" r="6"/>
+            <circle cx="915" cy="174" r="6"/><circle cx="930" cy="184" r="6"/><circle cx="945" cy="173" r="6"/>
           </g>
-          <g class="garland-baubles">
-            <path d="M172 142v-9m-5 0h10" stroke="#f5d48b" stroke-width="4" fill="none"/><circle cx="172" cy="160" r="19" fill="url(#redGlass)"/>
-            <path d="M340 190v-8m-5 0h10" stroke="#f5d48b" stroke-width="4" fill="none"/><circle cx="340" cy="207" r="14" fill="url(#goldGlass)"/>
-            <path d="M860 190v-8m-5 0h10" stroke="#f5d48b" stroke-width="4" fill="none"/><circle cx="860" cy="207" r="14" fill="url(#goldGlass)"/>
-            <path d="M1028 142v-9m-5 0h10" stroke="#f5d48b" stroke-width="4" fill="none"/><circle cx="1028" cy="160" r="19" fill="url(#redGlass)"/>
-            <circle cx="470" cy="170" r="9" fill="url(#redGlass)"/><circle cx="730" cy="170" r="9" fill="url(#redGlass)"/>
+          <g>
+            <path d="M168 130v-12m-7 0h14m-7 12" stroke="#e7c477" stroke-width="4" fill="none"/><circle cx="168" cy="151" r="23" fill="url(#redGlass)" stroke="#e8c77f" stroke-width="3"/><ellipse cx="160" cy="143" rx="6" ry="9" fill="#fff" opacity=".28"/>
+            <path d="M350 174v-10m-6 0h12" stroke="#e7c477" stroke-width="3" fill="none"/><circle cx="350" cy="191" r="17" fill="url(#goldGlass)" stroke="#e8c77f" stroke-width="2"/><ellipse cx="344" cy="185" rx="4" ry="6" fill="#fff" opacity=".3"/>
+            <path d="M850 174v-10m-6 0h12" stroke="#e7c477" stroke-width="3" fill="none"/><circle cx="850" cy="191" r="17" fill="url(#goldGlass)" stroke="#e8c77f" stroke-width="2"/><ellipse cx="844" cy="185" rx="4" ry="6" fill="#fff" opacity=".3"/>
+            <path d="M1032 130v-12m-7 0h14" stroke="#e7c477" stroke-width="4" fill="none"/><circle cx="1032" cy="151" r="23" fill="url(#redGlass)" stroke="#e8c77f" stroke-width="3"/><ellipse cx="1024" cy="143" rx="6" ry="9" fill="#fff" opacity=".28"/>
           </g>
-          <g fill="#b51f2b" stroke="#f0c66c" stroke-width="2"><circle cx="260" cy="181" r="6"/><circle cx="275" cy="191" r="6"/><circle cx="289" cy="179" r="6"/><circle cx="910" cy="179" r="6"/><circle cx="925" cy="191" r="6"/><circle cx="940" cy="181" r="6"/></g>
           <g class="garland-bow">
-            <path d="M600 115C548 44 465 50 478 109c9 39 65 43 122 6-57 37-68 91-34 101 28 8 45-43 34-101 17 58 54 109 81 86 29-25-16-78-81-86 65-8 110-61 81-86-27-23-64 28-81 86"/>
-            <path d="M591 124l-40 102 48-22 39 22-31-102Z" fill="url(#bowRed)"/>
-            <path d="M600 115c-8 13-8 27 0 39 16-8 24-23 20-39-6-14-14-14-20 0Z" fill="url(#goldGlass)"/>
+            <path d="M594 111C520 30 435 49 466 112c20 42 76 39 134 1-52 39-67 98-29 105 31 5 43-48 29-105 18 58 62 103 87 78 26-26-22-73-87-78 65-5 113-52 87-78-25-25-69 20-87 78"/>
+            <path d="M588 120l-48 100 55-24 48 25-39-101Z" fill="url(#ribbon)"/>
+            <path d="M600 105c-13 13-13 28 0 42 15-9 23-24 17-39-5-12-12-13-17-3Z" fill="url(#goldGlass)"/>
           </g>
         </svg>
       </div>
