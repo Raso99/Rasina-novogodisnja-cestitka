@@ -937,7 +937,7 @@ export class Controls {
         let musicUrl = this._resetBlessingToDefault ? '' : (this.blessing.musicUrl || '');
         if (file) {
           this.blessingMusicStatus.textContent = 'Отпремање MP3 песме…';
-          musicUrl = await uploadBlessingMusic(file);
+          musicUrl = await uploadBlessingMusic(file, (percent) => { this.blessingMusicStatus.textContent = `Отпремање MP3 песме: ${percent}%`; });
           this.blessingMusicStatus.textContent = 'Песма је отпремљена и постављена ✅';
         }
         const to = this.inputBlessingTo.value.trim();
