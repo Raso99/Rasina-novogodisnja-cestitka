@@ -1576,8 +1576,8 @@ body.gesture-active .sound-toggle {
 .welcome-tap {
   position: absolute;
   left: 50%;
-  top: 62.5%;
-  width: clamp(110px, 12%, 160px);
+  top: 60.5%;
+  width: clamp(100px, 10.5%, 145px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   display: block;
@@ -1604,10 +1604,10 @@ body.gesture-active .sound-toggle {
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .welcome-tap {
-    top: 62.5%;
-    width: 22%;
-    max-width: 150px;
-    min-width: 76px;
+    top: 60.5%;
+    width: 19.5%;
+    max-width: 138px;
+    min-width: 70px;
   }
 }
 @keyframes welcome-snow-drift {
