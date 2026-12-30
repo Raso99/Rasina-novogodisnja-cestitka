@@ -204,9 +204,9 @@ export class PhotoWall {
       sq.height = outSize;
       const sctx = sq.getContext('2d', { colorSpace: 'srgb' }) || sq.getContext('2d');
       if (sctx) {
-        // Uvećaj fotografiju tako da potpuno ispuni kružni otvor medaljona.
-        // Odnos stranica ostaje sačuvan, a višak se odseca samo izvan kružnog otvora.
-        const fit = Math.max(outSize / img.width, outSize / img.height) * 1.015;
+        // Prikaži celu fotografiju u kružnom otvoru bez odsecanja ivica.
+        // Blaga unutrašnja margina daje fotografiji malo prostora oko sebe.
+        const fit = Math.min(outSize / img.width, outSize / img.height) * 0.94;
         const drawW = img.width * fit;
         const drawH = img.height * fit;
         sctx.clearRect(0, 0, outSize, outSize);
