@@ -363,83 +363,110 @@ export class Controls {
       return id;
     };
 
-    const blessingTextLength = [this.blessing.to || '', ...(this.blessing.lines || [])].join('').length;
-    const hasLongBlessing = blessingTextLength > 180 || (this.blessing.lines || []).length > 5;
+    const toText = this.blessing.to || '';
+    const lines = Array.isArray(this.blessing.lines) ? this.blessing.lines : [];
+    const totalLength = Array.from(toText).length + lines.reduce((sum, line) => sum + Array.from(line || '').length, 0);
+    const hasLongBlessing = totalLength > 180 || lines.length > 5;
     this.poetryLetter.classList.toggle('has-long-content', hasLongBlessing);
     this.poetryLetter.scrollTop = 0;
+    this.poetryToEl.textContent = '';
+    this.poetryLinesEl.replaceChildren();
+
+    // Najpre napravi kompletan prazan raspored pisma prema celom tekstu.
+    // Tako papir odmah dobija prirodnu visinu sadržaja, a tekst se dopisuje u njega.
+    const lineElements = lines.map(() => {
+      const line = document.createElement('div');
+      line.className = 'poetry-line';
+      this.poetryLinesEl.appendChild(line);
+      return line;
+    });
 
     this.introPoetry.classList.remove('hidden', 'is-fading');
     requestAnimationFrame(() => {
       if (runId === this.poetryRunId) this.introPoetry.classList.add('is-visible');
     });
 
-    // 右侧Čestitka语逐字打印
     const cursor = document.createElement('span');
     cursor.className = 'typing-cursor';
+    const chars = Array.from(toText);
+    let lineIndex = 0;
+    let charIndex = 0;
+    let phase = 'to';
+    let currentLineChars = [];
+    const typeDelay = 28;
 
-    let t = 80;
-    let lastCharacterAt = t;
-    const toChars = Array.from(this.blessing.to || '');
-    if (toChars.length) {
-      toChars.forEach((_, i) => {
-        schedule(() => {
-          this.poetryToEl.textContent = toChars.slice(0, i + 1).join('');
+    const finishTyping = () => {
+      cursor.remove();
+      schedule(() => {
+        if (runId !== this.poetryRunId) return;
+        this.introPoetry.classList.add('is-fading');
+        this.introPoetry.classList.remove('is-visible');
+        schedule(async () => {
+          this._clearIntroPoetry();
+          if (!this._hasCustomBlessing()) {
+            const finaleRunId = this.poetryRunId;
+            await this.storedPhotosReady;
+            if (finaleRunId !== this.poetryRunId) return;
+            if (this.experience.mode !== 'TREE' || !this.experience.photoWall.items.some(photo => photo.dataUrl)) {
+              this._setOpeningPlaying(false);
+              return;
+            }
+          }
+          this._finaleFireworksActive = true;
+          this._syncFireworksAudioDuck();
+          this.finale.play(this.blessing, () => {
+            if (this.experience.mode === 'TREE') this.experience.startPhotoFireworks();
+            this._finaleFireworksActive = false;
+            this._syncFireworksAudioDuck();
+            this._setOpeningPlaying(false);
+          });
+        }, 1000);
+      }, 2000);
+    };
+
+    // Jedan tajmer u datom trenutku: dugačke poruke se ne oslanjaju
+    // na unapred zakazane hiljade timeout-a koji mogu biti odbačeni.
+    const typeNext = () => {
+      if (runId !== this.poetryRunId) return;
+      if (phase === 'to') {
+        if (charIndex < chars.length) {
+          this.poetryToEl.textContent += chars[charIndex++];
           this.poetryToEl.appendChild(cursor);
-        }, t);
-        t += 88;
-      });
-      lastCharacterAt = t - 88;
-      t += 280;
-    }
-
-    (this.blessing.lines || []).forEach((lineText) => {
-      const lineDiv = document.createElement('div');
-      lineDiv.className = 'poetry-line';
-      this.poetryLinesEl.appendChild(lineDiv);
-
-      const chars = Array.from(lineText);
-      if (!chars.length) {
-        t += 90;
+          schedule(typeNext, typeDelay);
+          return;
+        }
+        phase = 'lines';
+        charIndex = 0;
+        schedule(typeNext, chars.length ? 220 : 0);
         return;
       }
-      chars.forEach((_, ci) => {
-        schedule(() => {
-          lineDiv.textContent = chars.slice(0, ci + 1).join('');
-          lineDiv.appendChild(cursor);
-        }, t);
-        t += 92;
-      });
-      lastCharacterAt = t - 92;
-      t += 260;
-    });
 
-    // Isti završetak u editoru i pregledu: ceo tekst se ispiše,
-    // sačeka se 2 sekunde, a zatim se papir animirano zatvara.
-    schedule(() => {
-      cursor.remove();
-      this.introPoetry.classList.add('is-fading');
-      this.introPoetry.classList.remove('is-visible');
-      schedule(async () => {
-        this._clearIntroPoetry();
-        if (!this._hasCustomBlessing()) {
-          const finaleRunId = this.poetryRunId;
-          await this.storedPhotosReady;
-          if (finaleRunId !== this.poetryRunId) return;
-          if (this.experience.mode !== 'TREE' || !this.experience.photoWall.items.some(photo => photo.dataUrl)) {
-            this._setOpeningPlaying(false);
-            return;
+      while (lineIndex < lines.length) {
+        const lineChars = Array.from(lines[lineIndex] || '');
+        const lineEl = lineElements[lineIndex];
+        if (charIndex < lineChars.length) {
+          currentLineChars.push(lineChars[charIndex++]);
+          lineEl.textContent = currentLineChars.join('');
+          lineEl.appendChild(cursor);
+          // Prati ispisivanje i pomeraj samo kada je kursor stigao do dna papira.
+          const letter = this.poetryLetter;
+          if (letter.scrollHeight - letter.scrollTop - letter.clientHeight < 72) {
+            letter.scrollTop = letter.scrollHeight;
           }
+          schedule(typeNext, typeDelay);
+          return;
         }
-        this._finaleFireworksActive = true;
-        this._syncFireworksAudioDuck();
-        this.finale.play(this.blessing, () => {
-          if (this.experience.mode === 'TREE') this.experience.startPhotoFireworks();
-          this._finaleFireworksActive = false;
-          this._syncFireworksAudioDuck();
-          this._setOpeningPlaying(false);
-        });
-      }, 1000);
-    }, lastCharacterAt + 2000);
+        lineIndex += 1;
+        charIndex = 0;
+        currentLineChars = [];
+        schedule(typeNext, 150);
+        return;
+      }
+      finishTyping();
+    };
+
+    // Pismo je već prikazano kao prazan, skrolabilan papir pre prvog slova.
+    schedule(typeNext, 120);
   }
 
   _initGreeting() {
