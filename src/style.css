@@ -1553,8 +1553,8 @@ body.gesture-active .sound-toggle {
 .welcome-card .welcome-action {max-width:90%;margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(17px,2vw,24px);line-height:1.3;letter-spacing:.025em;text-shadow:0 2px 5px #000,0 0 16px #d8a84b77}
 .welcome-tap {position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 auto;width:clamp(112px,12vw,142px);height:clamp(112px,12vw,142px);margin-top:clamp(3px,1vh,10px);overflow:hidden;border-radius:50%;filter:drop-shadow(0 8px 16px #0008)}
 .welcome-orbit {position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;pointer-events:none;animation:welcome-orbit-spin 14s linear infinite}
-.welcome-orbit-arcs {fill:none;stroke:#ffd978;stroke-width:2.4;stroke-dasharray:54 34;stroke-linecap:round;filter:drop-shadow(0 0 4px #ffe4a0) drop-shadow(0 0 12px #d99427)}
-.welcome-fingerprint {position:relative;display:block;width:57%;height:57%;max-width:57%;max-height:57%;overflow:hidden;opacity:.98;filter:drop-shadow(0 0 3px #fff0b4) drop-shadow(0 0 8px #e9ad42);animation:welcome-fingerprint 3s ease-in-out infinite}
+.welcome-orbit-arcs {fill:none;stroke:#ffd978;stroke-width:2.8;stroke-dasharray:44 33;stroke-linecap:round;filter:drop-shadow(0 0 4px #ffe4a0) drop-shadow(0 0 12px #d99427)}
+.welcome-fingerprint {position:relative;display:block;width:57%;height:57%;max-width:57%;max-height:57%;overflow:hidden;opacity:.98;filter:drop-shadow(0 0 3px #fff0b4) drop-shadow(0 0 8px #e9ad42);animation:none}
 @keyframes welcome-orbit-spin {to{transform:rotate(360deg)}}
 @keyframes welcome-pulse { 0%,100% { opacity:.45; transform:scale(.85) } 50% { opacity:1; transform:scale(1.2) } }
 @keyframes welcome-snow-drift { from { transform: translate3d(-2%, -3%, 0); } to { transform: translate3d(2%, 8%, 0); } }
