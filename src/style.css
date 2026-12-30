@@ -1547,12 +1547,14 @@ body.gesture-active .sound-toggle {
   box-shadow: 0 20px 80px #000b, inset 0 0 30px #d5ad5520, 0 0 26px #e8c46a22;
 }
 .welcome-card::before {
-  content: ""; position: absolute; inset: -7px; border-radius: 25px; pointer-events: none;
-  border: 1px solid rgba(246,213,145,.42);
-  background: radial-gradient(circle, #fff6cf 0 2px, #f6c85c 3px, transparent 5px) 0 0 / 34px 22px repeat;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude; padding: 5px;
-  animation: welcome-lights 1.8s ease-in-out infinite alternate;
+  content: ""; position: absolute; inset: -9px; border-radius: 27px; pointer-events: none;
+  border: 2px dashed rgba(225,177,82,.9);
+  box-shadow: 0 0 5px rgba(255,220,130,.5), inset 0 0 5px rgba(255,220,130,.25);
+  background:
+    radial-gradient(circle, #fffef0 0 1.8px, #ffe18a 2.5px, rgba(255,190,75,.35) 4px, transparent 6px) 0 0 / 31px 25px repeat,
+    radial-gradient(circle, #fff8d9 0 1.5px, #f5bd55 2.5px, transparent 5px) 15px 12px / 31px 25px repeat;
+  padding: 5px;
+  animation: welcome-lights 1.35s ease-in-out infinite alternate;
 }
 .welcome-card::after {
   content: "🎄  ✨  🎄"; position: absolute; top: -25px; left: 0; right: 0;
@@ -1562,7 +1564,20 @@ body.gesture-active .sound-toggle {
 .welcome-star { color: #e9c77d; font-size: 42px; text-shadow: 0 0 24px #e9c77d88; }
 .welcome-card h2 { margin: 12px 0 18px; font: 600 clamp(29px,7vw,39px) Georgia,serif; color: #fff0c8; text-shadow: 0 0 18px #f3d27a88; }
 .welcome-card .welcome-action { margin-top: 28px; color: #f3cf86; font: 600 14px/1.5 system-ui,sans-serif; letter-spacing: .04em; }
-.welcome-tap { display: inline-block; margin-top: 12px; color: #e9c77d; font-size: 24px; animation: welcome-pulse 1.8s ease-in-out infinite; }
+.welcome-tap {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 43px; height: 43px; margin-top: 12px;
+  color: #fff9e9; animation: welcome-fingerprint 2s ease-in-out infinite;
+}
+.welcome-tap svg {
+  display: block; width: 37px; height: 37px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+@keyframes welcome-fingerprint {
+  0%, 100% { opacity: .52; color: #fff; filter: drop-shadow(0 0 2px rgba(255,255,255,.45)); transform: scale(.96); }
+  50% { opacity: 1; color: #ffe08a; filter: drop-shadow(0 0 7px rgba(255,218,125,.95)); transform: scale(1.06); }
+}
 @keyframes welcome-pulse { 0%,100% { opacity:.45; transform:scale(.85) } 50% { opacity:1; transform:scale(1.2) } }
 @keyframes welcome-snow-drift { from { transform: translate3d(-2%, -3%, 0); } to { transform: translate3d(2%, 8%, 0); } }
 @keyframes welcome-snow-sparkle { from { opacity:.35; transform:translateY(-8px); } to { opacity:.85; transform:translateY(18px); } }
