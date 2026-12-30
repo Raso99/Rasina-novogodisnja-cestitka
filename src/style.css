@@ -1576,7 +1576,7 @@ body.gesture-active .sound-toggle {
 .welcome-tap {
   position: absolute;
   left: 50%;
-  top: 60.5%;
+  top: calc(60.5% + 10px);
   width: clamp(100px, 10.5%, 145px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -1593,7 +1593,7 @@ body.gesture-active .sound-toggle {
 .welcome-orbit-arc {
   fill: none;
   stroke: #fff0a5;
-  stroke-width: 4.5;
+  stroke-width: 2.8;
   stroke-linecap: round;
   opacity: .98;
   filter: drop-shadow(0 0 2px #fff7c9) drop-shadow(0 0 5px #ffbd3f) drop-shadow(0 0 10px rgba(255,190,64,.85));
@@ -1604,7 +1604,7 @@ body.gesture-active .sound-toggle {
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .welcome-tap {
-    top: 60.5%;
+    top: calc(60.5% + 10px);
     width: 19.5%;
     max-width: 138px;
     min-width: 70px;
