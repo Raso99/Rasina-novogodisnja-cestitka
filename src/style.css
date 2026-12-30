@@ -1514,7 +1514,7 @@ body.gesture-active .sound-toggle {
   height: calc(100 * var(--view-h));
   height: 100dvh;
   display: block;
-  z-index: 2;
+  z-index: 1001;
   pointer-events: none;
 }
 
