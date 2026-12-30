@@ -79,8 +79,8 @@ function startSnowfall() {
       if (flake.x > width + 12) flake.x = -8;
 
       ctx.beginPath();
-      ctx.fillStyle = `rgba(255, 250, 244, ${flake.alpha})`;
-      ctx.shadowColor = 'rgba(225, 239, 255, 0.42)';
+      ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.42)';
       ctx.shadowBlur = flake.radius > 1.8 ? 5 : 2;
       ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
       ctx.fill();
