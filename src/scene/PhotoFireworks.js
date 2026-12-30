@@ -267,7 +267,7 @@ class PhotoFirework {
         void main() {
           vec2 p = abs(v_uv * 2.0 - 1.0);
           float edge = 1.0 - smoothstep(0.56, 1.0, max(p.x, p.y) + 0.16 * min(p.x, p.y));
-          float reveal = smoothstep(0.75, 1.5, u_age) * (1.0 - smoothstep(3.24, ${SHOT_SECONDS}, u_age));
+          float reveal = smoothstep(0.75, 1.5, u_age) * (1.0 - smoothstep(3.05, 3.65, u_age));
           gl_FragColor = vec4(0.009, 0.013, 0.023, edge * reveal * 0.78);
         }
       `,
@@ -365,7 +365,7 @@ class PhotoFirework {
     this.uniforms.u_accent.value.set(accent).convertLinearToSRGB();
     this.backdrop.scale.set(1.08 * box.width * units, 1.08 * box.height * units, 1);
     this.uniforms.u_detail.value = THREE.MathUtils.smoothstep(shot.age, 1.20, 1.72) *
-      (1 - THREE.MathUtils.smoothstep(shot.age, 5.35, 5.95));
+      (1 - THREE.MathUtils.smoothstep(shot.age, 3.05, 3.65));
     this.detail.scale.set(box.width * units, box.height * units, 1);
     this.detail.visible = this.uniforms.u_detail.value > 0.001 && this.detail.material.uniforms.u_image.value !== null;
     this.stage.visible = true;
