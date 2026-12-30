@@ -1385,6 +1385,14 @@ a.tool-btn {
     border-radius: 10px;
   }
 
+  /* Duga poruka mora početi od vrha, bez skrivenog sadržaja iznad skrola. */
+  .poetry-letter.has-long-content {
+    min-height: 0;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .poetry-to {
     font-size: clamp(23px, 6vw, 31px);
     margin-bottom: 18px;

@@ -363,6 +363,11 @@ export class Controls {
       return id;
     };
 
+    const blessingTextLength = [this.blessing.to || '', ...(this.blessing.lines || [])].join('').length;
+    const hasLongBlessing = blessingTextLength > 180 || (this.blessing.lines || []).length > 5;
+    this.poetryLetter.classList.toggle('has-long-content', hasLongBlessing);
+    this.poetryLetter.scrollTop = 0;
+
     this.introPoetry.classList.remove('hidden', 'is-fading');
     requestAnimationFrame(() => {
       if (runId === this.poetryRunId) this.introPoetry.classList.add('is-visible');
