@@ -329,7 +329,7 @@ export class TreeShareDialog {
 
   async showLink(shareId, meta = {}) {
     this.open('Poster za deljenje jelke');
-    const url = treeShareUrl(shareId);
+    const url = treeShareUrl(shareId, location.href, meta.blessing?.musicUrl || '');
     const note = element('p', 'Sačuvajte poster i pošaljite ga prijateljima. Skeniranjem kju-ar koda mogu pogledati jelku i fotografije.', 'photo-modal-tip');
     const field = element('input', '', 'blessing-input tree-share-link');
     field.readOnly = true;
