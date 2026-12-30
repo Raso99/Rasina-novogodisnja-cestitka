@@ -1719,5 +1719,35 @@ body.shared-mode .poetry-letter {
   user-select: text;
 }
 body.shared-mode .poetry-letter {
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: pan-y;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
+
+/* Pouzdano skrolovanje pisma kod primaoca deljene čestitke.
+   Interakcija se preuzima na celom sloju pisma, a skrol ostaje unutar papira. */
+body.shared-mode .intro-poetry {
+  pointer-events: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+body.shared-mode .poetry-letter {
+  height: min(84dvh, 760px);
+  max-height: 84dvh;
+  min-height: 0;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  justify-content: flex-start;
+  align-self: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+body.shared-mode .poetry-letter > * {
+  flex-shrink: 0;
+}
+
