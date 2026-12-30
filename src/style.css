@@ -1751,3 +1751,34 @@ body.shared-mode .poetry-letter > * {
   flex-shrink: 0;
 }
 
+
+
+/* Pouzdano prikazivanje celog teksta čestitke na svim uređajima.
+   Visina uključuje i unutrašnje margine, a sadržaj se skroluje unutar papira. */
+body.shared-mode .poetry-letter,
+.poetry-letter.has-long-content {
+  box-sizing: border-box;
+  height: min(84dvh, 760px);
+  max-height: 84dvh;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  justify-content: flex-start;
+  scroll-padding-block: 24px;
+}
+body.shared-mode .poetry-letter {
+  display: flex;
+  flex-direction: column;
+}
+body.shared-mode .poetry-lines,
+body.shared-mode .poetry-line {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+body.shared-mode .poetry-letter > * {
+  flex-shrink: 0;
+}
