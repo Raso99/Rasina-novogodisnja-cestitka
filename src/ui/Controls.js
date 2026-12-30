@@ -200,9 +200,13 @@ export class Controls {
     this.inputBlessingBody.value = this.blessing.lines.join('\n');
     this.inputBlessingSender.value = this.blessing.sender || '';
     this.inputBlessingFirework.value = this.blessing.fireworkText || '';
-    this.inputBlessingMusic.value = '';
     this._resetBlessingToDefault = false;
-    this.blessingMusicStatus.textContent = this.blessing.musicUrl ? 'MP3 песма је сачувана уз честитку. Изаберите другу да је замените.' : 'Ако не изаберете песму, свираће постојећа музика.';
+    const selectedMusic = this.inputBlessingMusic.files?.[0];
+    this.blessingMusicStatus.textContent = selectedMusic
+      ? `Изабрана песма: ${selectedMusic.name}`
+      : this.blessing.musicUrl
+        ? 'MP3 песма је сачувана уз честитку. Изаберите другу да је замените.'
+        : 'Ако не изаберете песму, свираће постојећа музика.';
     this.blessingModal.classList.remove('hidden');
     this.inputBlessingBody.focus();
   }
@@ -904,6 +908,10 @@ export class Controls {
     this.blessingModal?.addEventListener('click', (e) => {
       if (e.target === this.blessingModal) this.closeBlessingModal();
     });
+    this.inputBlessingMusic?.addEventListener('change', () => {
+      const file = this.inputBlessingMusic.files?.[0];
+      if (file) this.blessingMusicStatus.textContent = `Изабрана песма: ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+    });
     this.btnBlessingReset?.addEventListener('click', () => {
       this._resetBlessingToDefault = true;
       this.inputBlessingMusic.value = '';
@@ -915,8 +923,12 @@ export class Controls {
     });
     this.btnBlessingSave?.addEventListener('click', async () => {
       const file = this.inputBlessingMusic.files?.[0];
-      if (file && (!/\.mp3$/i.test(file.name) || (file.type && file.type !== 'audio/mpeg') || file.size > 10 * 1024 * 1024)) {
-        this.blessingMusicStatus.textContent = 'Изаберите MP3 датотеку до 10 MB.';
+      if (file && !/\.mp3$/i.test(file.name)) {
+        this.blessingMusicStatus.textContent = 'Изаберите датотеку са .mp3 наставком.';
+        return;
+      }
+      if (file && file.size > 10 * 1024 * 1024) {
+        this.blessingMusicStatus.textContent = 'Песма је већа од 10 MB. Изаберите мању MP3 датотеку.';
         return;
       }
       this.btnBlessingSave.disabled = true;
