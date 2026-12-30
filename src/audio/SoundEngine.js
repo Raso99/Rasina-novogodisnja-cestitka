@@ -28,6 +28,7 @@ export class SoundEngine {
     this.enabled = true;
     this.readyToPlay = !options.deferStart;
     this.currentTrackIdx = 0;
+    this.customTrackUrl = '';
     this.noteStep = 0;
     this.musicTimer = 0;
     this.suspendedByPage = false;
@@ -416,13 +417,25 @@ export class SoundEngine {
     src.stop(now + duration + 0.01);
   }
 
+  setCustomTrack(url) {
+    this.customTrackUrl = typeof url === 'string' ? url : '';
+    this._audioTrackFailed.clear();
+    if (this.customTrackUrl && this.enabled && this.readyToPlay && !this.suspendedByPage) {
+      this._startAudioTrack(this.currentTrack, { fromGesture: false });
+    } else if (!this.customTrackUrl && this.enabled && this.readyToPlay && !this.suspendedByPage) {
+      this.startMusicPlayback();
+    }
+    this._emitChange();
+  }
+
   _getTrackAudioUrls(track) {
     const raw = Array.isArray(track?.audioUrls)
       ? track.audioUrls
       : track?.audioUrl
         ? [track.audioUrl]
         : [];
-    return raw.filter((url) => typeof url === 'string' && url && !this._audioTrackFailed.has(url));
+    const urls = this.customTrackUrl ? [this.customTrackUrl, ...raw] : raw;
+    return urls.filter((url) => typeof url === 'string' && url && !this._audioTrackFailed.has(url));
   }
 
   _shouldUseAudioTrack(track) {
