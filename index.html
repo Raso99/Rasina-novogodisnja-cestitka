@@ -10,6 +10,8 @@
   <meta name="referrer" content="no-referrer" />
   <title>Galaxy Christmas Tree · Novogodišnja jelka od zvezdanih čestica</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond/700.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond/600.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" media="print" onload="this.media='all'" />
   <noscript>
@@ -20,7 +22,28 @@
 <body class="intro-pending">
   <div id="welcome-gate" class="welcome-gate" role="button" tabindex="0" aria-label="Dodirnite ekran da pokrenete čestitku">
     <div class="welcome-card">
-      <div class="welcome-garland" aria-hidden="true">❄︎  🌲  🔴  ✨  🟡  🌲  🎀  🌲  🟡  ✨  🔴  🌲  ❄︎</div>
+      <div class="welcome-lights" aria-hidden="true"></div>
+      <div class="welcome-garland" aria-hidden="true">
+        <svg viewBox="0 0 1000 190" preserveAspectRatio="none">
+          <path class="garland-wire" d="M8 28 C170 170 315 155 500 90 C685 155 830 170 992 28"/>
+          <path class="garland-pine" d="M8 28 C170 170 315 155 500 90 C685 155 830 170 992 28"/>
+          <g class="garland-needles">
+            <path d="M80 70l-35-35m48 43L58 30m54 60L83 47m57 57-13-48m56 68-3-52m55 54 8-50m53 46 19-45m55 38 25-39m55 30 29-34m58 19 34-29m44 34 36-25m45 44 39-20m45 51 42-15m42 48 42-9m39 47 42-4m38 44 41 2m39 39 37 10"/>
+            <path d="M80 70l-9 40m30-32-4 43m40-24-1 43m55-27 7 44m54-43 16 42m53-48 23 39m52-52 29 34m54-58 34 29m48-61 37 22m44-50 39 15m43-36 42 8m41-22 42 1m40-19 40-8"/>
+          </g>
+          <g class="garland-baubles">
+            <circle cx="155" cy="117" r="17"/><circle cx="285" cy="139" r="12"/>
+            <circle cx="715" cy="139" r="12"/><circle cx="845" cy="117" r="17"/>
+            <circle cx="390" cy="125" r="8"/><circle cx="610" cy="125" r="8"/>
+          </g>
+          <g class="garland-bow">
+            <path d="M500 90c-45-48-100-32-74 6 18 25 48 14 74-6 26 20 56 31 74 6 26-38-29-54-74-6Z"/>
+            <path d="M500 90l-30 67 28-15 26 15-24-67Z"/>
+            <circle cx="500" cy="90" r="11"/>
+          </g>
+          <g class="garland-berries"><circle cx="235" cy="128" r="5"/><circle cx="248" cy="137" r="5"/><circle cx="260" cy="126" r="5"/><circle cx="740" cy="126" r="5"/><circle cx="752" cy="137" r="5"/><circle cx="765" cy="128" r="5"/></g>
+        </svg>
+      </div>
       <div class="welcome-star" aria-hidden="true">✦</div>
       <h2>Dobrodošli</h2>
       <p class="welcome-action">Dodirnite kako biste pogledali čestitku</p>
