@@ -1293,6 +1293,7 @@ a.tool-btn {
 }
 
 .poetry-lines {
+  flex: 0 0 auto;
   font-family: Arial, Helvetica, sans-serif;
   font-weight: 600;
   font-size: clamp(19px, 2.1vw, 27px);
@@ -1308,6 +1309,7 @@ a.tool-btn {
 }
 
 .poetry-line {
+  flex: 0 0 auto;
   min-height: 1.75em;
   position: relative;
   overflow-wrap: anywhere;
@@ -1315,6 +1317,7 @@ a.tool-btn {
 
 /* Nevidljivi puni tekst unapred rezerviše tačnu visinu papira pre kucanja. */
 .poetry-placeholder {
+  display: block;
   visibility: hidden;
   white-space: pre-wrap;
 }
