@@ -915,7 +915,7 @@ export class Controls {
     });
     this.btnBlessingSave?.addEventListener('click', async () => {
       const file = this.inputBlessingMusic.files?.[0];
-      if (file && (!/\\.mp3$/i.test(file.name) || (file.type && file.type !== 'audio/mpeg') || file.size > 10 * 1024 * 1024)) {
+      if (file && (!/\.mp3$/i.test(file.name) || (file.type && file.type !== 'audio/mpeg') || file.size > 10 * 1024 * 1024)) {
         this.blessingMusicStatus.textContent = 'Изаберите MP3 датотеку до 10 MB.';
         return;
       }
