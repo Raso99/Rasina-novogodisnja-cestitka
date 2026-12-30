@@ -136,7 +136,6 @@ function showFatalError(msg) {
 }
 
 async function start() {
-  startSnowfall();
   const sound = new SoundEngine({ deferStart: true });
   const tryUnlockAudio = (e) => {
     if (e.target?.closest?.('#btn-sound, #btn-music-next')) return;
@@ -258,6 +257,22 @@ async function start() {
     experience.mobile,
     () => controls.setToolbarHidden(true)
   );
+  const welcomeGate = document.getElementById('welcome-gate');
+  let welcomeStarted = false;
+  const beginWelcome = () => {
+    if (welcomeStarted) return;
+    welcomeStarted = true;
+    welcomeGate.classList.add('is-leaving');
+    document.body.classList.remove('intro-pending');
+    startSnowfall();
+    sound.unlock({ fromGesture: true });
+    experience.startIntro();
+    window.setTimeout(() => welcomeGate.remove(), 850);
+  };
+  welcomeGate.addEventListener('pointerdown', beginWelcome, { once: true });
+  welcomeGate.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); beginWelcome(); }
+  });
   syncPlayback();
   controls.updateStatus({
     count: experience.treeParticles.particleCount,
