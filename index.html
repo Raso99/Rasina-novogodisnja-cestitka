@@ -22,7 +22,15 @@
 <body class="intro-pending">
   <div id="welcome-gate" class="welcome-gate" role="button" tabindex="0" aria-label="Dodirnite ekran da pokrenete čestitku">
     <div class="welcome-card">
-      <img class="welcome-card-image" src="./welcome-card.png" alt="Praznična čestitka Dobrodošli" draggable="false" />
+      <img class="welcome-card-image" src="./welcome-card.jpg" alt="Praznična čestitka Dobrodošli" draggable="false" />
+      <span class="welcome-tap" aria-hidden="true">
+        <svg class="welcome-orbit" viewBox="0 0 120 120" focusable="false">
+          <circle class="welcome-orbit-arc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="19 6" />
+          <circle class="welcome-orbit-arc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="19 6" stroke-dashoffset="-25" />
+          <circle class="welcome-orbit-arc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="19 6" stroke-dashoffset="-50" />
+          <circle class="welcome-orbit-arc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="19 6" stroke-dashoffset="-75" />
+        </svg>
+      </span>
     </div>
   </div>
   <canvas id="scene" aria-label="Interaktivni 3D prikaz novogodišnje jelke od zvezdanih čestica" tabindex="0"></canvas>
