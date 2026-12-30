@@ -204,6 +204,8 @@ export class Controls {
     this.inputBlessingSender.value = this.blessing.sender || '';
     this.inputBlessingFirework.value = this.blessing.fireworkText || '';
     this._resetBlessingToDefault = false;
+    this.btnBlessingSave.disabled = false;
+    this.btnBlessingSave.textContent = 'Сачувај и затвори';
     const selectedMusic = this.inputBlessingMusic.files?.[0];
     this.blessingMusicStatus.textContent = selectedMusic
       ? `Изабрана песма: ${selectedMusic.name}`
