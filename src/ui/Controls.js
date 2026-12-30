@@ -950,14 +950,20 @@ export class Controls {
         };
         localStorage.setItem(BLESSING_STORAGE_KEY, JSON.stringify(this.blessing));
         this.sound?.setCustomTrack?.(musicUrl);
-        this.closeBlessingModal();
-        if (this.experience.mode !== 'TREE') this.experience.setMode('TREE');
-        if (this.experience.introCompleted) this.playIntroPoetry();
+        if (file) {
+          // Keep the dialog open so the upload confirmation is visible below the MP3 field.
+          this.inputBlessingMusic.value = '';
+          this.blessingMusicStatus.textContent = 'Песма је отпремљена и постављена ✅';
+        } else {
+          this.closeBlessingModal();
+          if (this.experience.mode !== 'TREE') this.experience.setMode('TREE');
+          if (this.experience.introCompleted) this.playIntroPoetry();
+        }
       } catch (error) {
         this.blessingMusicStatus.textContent = error?.message || 'Чување песме није успело. Покушајте поново.';
       } finally {
         this.btnBlessingSave.disabled = false;
-        this.btnBlessingSave.textContent = 'Сачувај и прикажи';
+        this.btnBlessingSave.textContent = file ? 'Затвори и прикажи' : 'Сачувај и прикажи';
       }
     });
     this.btnPhotoClose?.addEventListener('click', () => this.closePhotoModal());
