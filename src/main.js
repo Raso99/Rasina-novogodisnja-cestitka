@@ -33,6 +33,7 @@ function startSnowfall() {
   let dpr = 1;
   let lastTime = 0;
   let frame = 0;
+  let stopped = false;
   const flakes = [];
   const mobile = window.matchMedia?.('(max-width: 820px)').matches || navigator.maxTouchPoints > 0;
   // A dense, layered field: tiny distant grains plus larger nearby flakes.
@@ -69,6 +70,7 @@ function startSnowfall() {
   };
 
   const draw = (time) => {
+    if (stopped) return;
     if (document.hidden) {
       lastTime = 0;
       frame = 0;
@@ -129,6 +131,12 @@ function startSnowfall() {
     }
   });
   frame = window.requestAnimationFrame(draw);
+  return () => {
+    stopped = true;
+    window.cancelAnimationFrame(frame);
+    window.removeEventListener('resize', resize);
+    snowCanvas.remove();
+  };
 }
 
 function showFatalError(msg) {
@@ -288,12 +296,13 @@ async function start() {
     () => controls.setToolbarHidden(true)
   );
   const welcomeGate = document.getElementById('welcome-gate');
+  const stopWelcomeSnowfall = startSnowfall();
   let welcomeStarted = false;
   const beginWelcome = () => {
     if (welcomeStarted) return;
     welcomeStarted = true;
     welcomeGate.classList.add('is-leaving');
-    startSnowfall();
+    stopWelcomeSnowfall();
     sound.unlock({ fromGesture: true });
     experience.startIntro();
     window.setTimeout(() => welcomeGate.remove(), 850);
