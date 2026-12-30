@@ -1598,22 +1598,14 @@ body.gesture-active .sound-toggle {
   stroke: #fff0a5;
   stroke-width: 2;
   stroke-linecap: round;
-  opacity: .5;
+  opacity: .82;
   filter: drop-shadow(0 0 2px #fff7c9) drop-shadow(0 0 5px #ffbd3f);
-  animation: welcome-arc-pulse 2.4s ease-in-out infinite;
-}
-.arc-two { animation-delay: .6s; }
-.arc-three { animation-delay: 1.2s; }
-.arc-four { animation-delay: 1.8s; }
-@keyframes welcome-arc-pulse {
-  0%, 100% { opacity: .28; filter: drop-shadow(0 0 1px #fff7c9); }
-  50% { opacity: 1; filter: drop-shadow(0 0 3px #fff7c9) drop-shadow(0 0 8px #ffbd3f); }
 }
 @keyframes welcome-snow-drift {
   from { transform: translate3d(-2%, -3%, 0); }
   to { transform: translate3d(2%, 8%, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome-gate::before,
-  .welcome-orbit-arc { animation: none; opacity: .8; }
+  .welcome-gate::before { animation: none; }
+  .welcome-orbit-arc { opacity: .82; }
 }
