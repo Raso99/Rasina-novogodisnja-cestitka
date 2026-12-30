@@ -1553,9 +1553,20 @@ body.gesture-active .sound-toggle {
   position: relative;
   isolation: isolate;
   z-index: 1;
-  width: min(100vw, calc(100dvh * 1.5), 1152px);
+  width: min(calc(100vw - 24px), calc((100dvh - 24px) * 1.5), 1152px);
   aspect-ratio: 3 / 2;
   max-height: calc(100dvh - 24px);
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .welcome-card {
+    width: min(calc(100vw - 24px), calc((100dvh - 32px) * 0.75));
+    aspect-ratio: 3 / 4;
+    max-height: calc(100dvh - 32px);
+  }
+  .welcome-card-image {
+    object-fit: cover;
+    object-position: center;
+  }
 }
 .welcome-card-image {
   display: block;
