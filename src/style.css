@@ -1519,60 +1519,93 @@ body.gesture-active .sound-toggle {
 }
 
 
-/* Praznična uvodna kartica */
+/* Praznična uvodna kartica — koristi odobrenu ilustraciju bez dodatnih elemenata preko nje. */
 .welcome-gate {
-  position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
-  padding:clamp(12px,2.5vw,30px); overflow:hidden; box-sizing:border-box;
-  background:radial-gradient(ellipse at 50% 42%,#263d30 0%,#0b100e 57%,#030405 100%);
-  color:#f8edcf; cursor:pointer; touch-action:manipulation;
-  transition:opacity .8s ease,transform .8s ease;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #06170f;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity .8s ease, transform .8s ease;
 }
 .welcome-gate::before {
-  content:""; position:absolute; inset:-12%; pointer-events:none; opacity:.55;
-  background-image:radial-gradient(2px 2px at 12% 18%,#fff 55%,transparent 100%),radial-gradient(1.5px 1.5px at 38% 72%,#fff 55%,transparent 100%),radial-gradient(2px 2px at 68% 24%,#fff 55%,transparent 100%),radial-gradient(1.5px 1.5px at 86% 64%,#fff 55%,transparent 100%);
-  background-size:190px 190px,240px 240px,210px 210px,260px 260px; animation:welcome-snow-drift 18s linear infinite;
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  opacity: .42;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #fff 55%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 38% 72%, #fff 55%, transparent 100%),
+    radial-gradient(2px 2px at 68% 24%, #fff 55%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 86% 64%, #fff 55%, transparent 100%);
+  background-size: 190px 190px, 240px 240px, 210px 210px, 260px 260px;
+  animation: welcome-snow-drift 18s linear infinite;
 }
-.welcome-gate.is-leaving {opacity:0;transform:scale(1.02);pointer-events:none}
+.welcome-gate.is-leaving { opacity: 0; transform: scale(1.02); pointer-events: none; }
 .welcome-card {
-  position:relative; isolation:isolate; z-index:1; box-sizing:border-box;
-  width:min(94vw,1040px); height:min(78dvh,650px); min-height:440px;
-  padding:clamp(100px,15vh,150px) clamp(22px,5vw,70px) clamp(24px,4vh,48px);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px,1.5vh,16px);
-  text-align:center; border:1px solid rgba(244,211,143,.9); border-radius:clamp(18px,2vw,30px);
-  background:radial-gradient(ellipse at 50% 58%,rgba(25,65,42,.48),transparent 55%),linear-gradient(145deg,rgba(27,52,37,.98),rgba(4,17,12,.99));
-  box-shadow:0 20px 80px #000b,inset 0 0 50px #d5ad5520,0 0 30px #e8c46a33;
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  width: min(100vw, calc(100dvh * 1.5), 1152px);
+  aspect-ratio: 3 / 2;
+  max-height: calc(100dvh - 24px);
 }
-.welcome-card::before {content:"";position:absolute;z-index:1;inset:8px;border-radius:inherit;pointer-events:none;border:1px solid rgba(246,207,111,.72);box-shadow:inset 0 0 10px rgba(255,220,130,.16)}
-.welcome-card::after {content:"";position:absolute;z-index:2;inset:14px;border:1px solid rgba(255,220,145,.24);border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 24px rgba(255,211,119,.07)}
-.welcome-lights {position:absolute;z-index:4;inset:2px;border-radius:inherit;pointer-events:none;padding:5px;background:radial-gradient(circle,#fffce7 0 1.5px,#ffe18b 2px,rgba(255,173,52,.7) 3px,transparent 6px) 0 0/48px 48px,radial-gradient(circle,#fff3c1 0 1px,#e6a944 2px,transparent 5px) 24px 24px/48px 48px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:welcome-lights 2.2s ease-in-out infinite alternate}
-.welcome-garland {position:absolute;z-index:3;top:0;left:2.5%;right:2.5%;height:31%;overflow:hidden;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.7))}
-.welcome-garland svg {display:block;width:100%;height:100%;overflow:hidden}
-.garland-bow {fill:url(#ribbon);stroke:#e9bd68;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 5px 5px #000b)}
-.welcome-star {font-size:clamp(18px,2.2vw,28px);line-height:1;margin:0;text-shadow:0 0 8px #fff0bd,0 0 22px #e4b85c}
-.welcome-card h2 {margin:0;font-family:"Cormorant Garamond","Bodoni MT",Georgia,serif;font-weight:700;letter-spacing:.025em;font-size:clamp(48px,7vw,88px);line-height:1.02;color:#f7dda0;text-shadow:0 2px 0 #6e4617,0 5px 14px #000a,0 0 24px #d9a94e55}
-.welcome-card .welcome-action {max-width:90%;margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(17px,2vw,24px);line-height:1.3;letter-spacing:.025em;text-shadow:0 2px 5px #000,0 0 16px #d8a84b77}
-.welcome-tap {position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 auto;width:clamp(112px,12vw,142px);height:clamp(112px,12vw,142px);margin-top:clamp(3px,1vh,10px);overflow:hidden;border-radius:50%;filter:drop-shadow(0 8px 16px #0008)}
-.welcome-orbit {position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;pointer-events:none;animation:welcome-orbit-spin 14s linear infinite}
-.welcome-orbit-arcs {fill:none;stroke:#ffd978;stroke-width:2.8;stroke-dasharray:44 33;stroke-linecap:round;filter:drop-shadow(0 0 4px #ffe4a0) drop-shadow(0 0 12px #d99427)}
-.welcome-fingerprint {position:relative;display:block;width:57%;height:57%;max-width:57%;max-height:57%;overflow:hidden;opacity:.98;filter:drop-shadow(0 0 3px #fff0b4) drop-shadow(0 0 8px #e9ad42);animation:none}
-@keyframes welcome-orbit-spin {to{transform:rotate(360deg)}}
-@keyframes welcome-pulse { 0%,100% { opacity:.45; transform:scale(.85) } 50% { opacity:1; transform:scale(1.2) } }
-@keyframes welcome-snow-drift { from { transform: translate3d(-2%, -3%, 0); } to { transform: translate3d(2%, 8%, 0); } }
-@keyframes welcome-snow-sparkle { from { opacity:.35; transform:translateY(-8px); } to { opacity:.85; transform:translateY(18px); } }
-@keyframes welcome-lights { from { filter:brightness(.8) drop-shadow(0 0 3px #f6c85c); } to { filter:brightness(1.5) drop-shadow(0 0 9px #fff0a8); } }
-
-@media (max-width:700px) {
-  .welcome-gate {padding:12px}
-  .welcome-card {width:min(92vw,430px);height:min(82dvh,690px);min-height:0;padding:clamp(112px,19vh,160px) 20px 22px;gap:clamp(8px,1.3vh,13px);border-radius:22px}
-  .welcome-garland {left:1%;right:1%;height:27%}
-  .welcome-card h2 {font-size:clamp(43px,11vw,62px)}
-  .welcome-card .welcome-action {font-size:clamp(16px,4.7vw,20px);max-width:94%}
-  .welcome-tap {width:clamp(108px,29vw,132px);height:clamp(108px,29vw,132px);margin-top:4px}
-  .welcome-fingerprint {width:54%;height:54%;max-width:54%;max-height:54%}
+.welcome-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
 }
-@media (max-height:520px) and (orientation:landscape) {
-  .welcome-card {width:min(92vw,900px);height:90dvh;min-height:0;padding:clamp(70px,15vh,100px) 24px 12px;gap:5px}
-  .welcome-garland {height:30%}
-  .welcome-card h2 {font-size:clamp(38px,8vh,56px)}
-  .welcome-tap {width:clamp(82px,18vh,110px);height:clamp(82px,18vh,110px)}
+.welcome-tap {
+  position: absolute;
+  left: 50%;
+  top: 72.5%;
+  width: 23%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: block;
+  pointer-events: none;
+}
+.welcome-orbit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.welcome-orbit-arcs {
+  fill: none;
+  stroke: #fff0a5;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-dasharray: 35 42;
+  stroke-dashoffset: 0;
+  transform: rotate(-20deg);
+  transform-origin: 60px 60px;
+  filter: drop-shadow(0 0 2px #fff7c9) drop-shadow(0 0 6px #ffbd3f);
+  animation: welcome-arcs-scan 2.8s linear infinite, welcome-arcs-glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes welcome-arcs-scan {
+  to { stroke-dashoffset: -77; }
+}
+@keyframes welcome-arcs-glow {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+@keyframes welcome-snow-drift {
+  from { transform: translate3d(-2%, -3%, 0); }
+  to { transform: translate3d(2%, 8%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-gate::before,
+  .welcome-orbit-arcs { animation: none; }
 }
