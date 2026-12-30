@@ -1297,14 +1297,14 @@ a.tool-btn {
   font-weight: 500;
   font-size: clamp(19px, 2.1vw, 27px);
   line-height: 1.75;
-  letter-spacing: 0.035em;
+  letter-spacing: 0.015em;
   color: #493321;
   text-shadow: 0 1px 0 rgba(255,255,255,.55);
 }
 
 .intro-poetry.poetry-font-ready .poetry-to,
 .intro-poetry.poetry-font-ready .poetry-lines {
-  font-family: "Long Cang", "STKaiti", "Kaiti SC", "KaiTi", Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
 }
 
 .poetry-line { min-height: 1.75em; }
@@ -1392,8 +1392,8 @@ a.tool-btn {
 
   .poetry-lines {
     font-size: clamp(18px, 4.9vw, 24px);
-    line-height: 1.82;
-    letter-spacing: 0.035em;
+    line-height: 1.72;
+    letter-spacing: 0.015em;
   }
 
   .blessing-input,
