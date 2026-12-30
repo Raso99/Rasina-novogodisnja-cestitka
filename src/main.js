@@ -263,7 +263,6 @@ async function start() {
     if (welcomeStarted) return;
     welcomeStarted = true;
     welcomeGate.classList.add('is-leaving');
-    document.body.classList.remove('intro-pending');
     startSnowfall();
     sound.unlock({ fromGesture: true });
     experience.startIntro();
