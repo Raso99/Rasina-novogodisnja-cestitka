@@ -413,9 +413,15 @@ export class Controls {
       t += 260;
     });
 
-    // 最后一个字出现后停留 2 秒，再播放纸张离场动画。
+    // Deljena čestitka ostaje otvorena primaocu: ne sklanjaj papir
+    // automatski, kako bi mogao da pročita i skroluje ceo tekst.
     schedule(() => {
       cursor.remove();
+      if (this.shared) {
+        this._setOpeningPlaying(false);
+        return;
+      }
+      // Kod autora: nakon poslednjeg slova sačekaj 2 sekunde, pa skloni papir.
       this.introPoetry.classList.add('is-fading');
       this.introPoetry.classList.remove('is-visible');
       schedule(async () => {
