@@ -418,8 +418,13 @@ export class SoundEngine {
   }
 
   setCustomTrack(url) {
-    this.customTrackUrl = typeof url === 'string' ? url : '';
-    this._audioTrackFailed.clear();
+    const nextUrl = typeof url === 'string' ? url.trim() : '';
+    const changed = nextUrl !== this.customTrackUrl;
+    this.customTrackUrl = nextUrl;
+    if (changed) {
+      this._audioTrackFailed.clear();
+      this.stopMusicPlayback({ resetTime: true });
+    }
     if (this.customTrackUrl && this.enabled && this.readyToPlay && !this.suspendedByPage) {
       this._startAudioTrack(this.currentTrack, { fromGesture: false });
     } else if (!this.customTrackUrl && this.enabled && this.readyToPlay && !this.suspendedByPage) {
@@ -429,13 +434,17 @@ export class SoundEngine {
   }
 
   _getTrackAudioUrls(track) {
+    // A shared greeting's uploaded song must be the only selected track.
+    // Do not silently fall back to the site's default Christmas playlist.
+    if (this.customTrackUrl) {
+      return this._audioTrackFailed.has(this.customTrackUrl) ? [] : [this.customTrackUrl];
+    }
     const raw = Array.isArray(track?.audioUrls)
       ? track.audioUrls
       : track?.audioUrl
         ? [track.audioUrl]
         : [];
-    const urls = this.customTrackUrl ? [this.customTrackUrl, ...raw] : raw;
-    return urls.filter((url) => typeof url === 'string' && url && !this._audioTrackFailed.has(url));
+    return raw.filter((url) => typeof url === 'string' && url && !this._audioTrackFailed.has(url));
   }
 
   _shouldUseAudioTrack(track) {
@@ -638,6 +647,10 @@ export class SoundEngine {
               return false;
             }
             this._audioTrackFailed.add(url);
+            if (this.customTrackUrl) {
+              this._emitChange();
+              return false;
+            }
             if (this._getTrackAudioUrls(track).length > 0) {
               return this._startAudioTrack(track, { fromGesture });
             }
@@ -659,6 +672,10 @@ export class SoundEngine {
       this._trackAudioPendingPromise = null;
       this._trackAudioPlaying = false;
       this._audioTrackFailed.add(url);
+      if (this.customTrackUrl) {
+        this._emitChange();
+        return Promise.resolve(false);
+      }
       if (this._getTrackAudioUrls(track).length > 0) {
         return this._startAudioTrack(track, { fromGesture });
       }
@@ -911,7 +928,7 @@ export class SoundEngine {
     }
     if (audioPromise) await audioPromise;
     if (!this.enabled || this.suspendedByPage) return false;
-    if (this.readyToPlay && !this.musicTimer && !this._trackAudioPlaying) {
+    if (this.readyToPlay && !this.musicTimer && !this._trackAudioPlaying && !this.customTrackUrl) {
       if (this._shouldUseAudioTrack(this.currentTrack)) {
         if (!audioPromise) {
           await this._startAudioTrack(this.currentTrack);
