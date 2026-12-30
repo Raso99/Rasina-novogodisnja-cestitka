@@ -400,7 +400,7 @@ export class Controls {
       t += 260;
     });
 
-    // 最后一个字出现后淡出 3 秒，再检查是否有内容可播放。
+    // 最后一个字出现后停留 2 秒，再播放纸张离场动画。
     schedule(() => {
       cursor.remove();
       this.introPoetry.classList.add('is-fading');
@@ -424,8 +424,8 @@ export class Controls {
           this._syncFireworksAudioDuck();
           this._setOpeningPlaying(false);
         });
-      }, 3000);
-    }, lastCharacterAt);
+      }, 1000);
+    }, lastCharacterAt + 2000);
   }
 
   _initGreeting() {
