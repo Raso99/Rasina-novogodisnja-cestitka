@@ -489,6 +489,7 @@ export class SoundEngine {
     }
 
     const el = this._trackAudio;
+    el.loop = this.customTrackUrls.length < 2;
     if (!this._trackAudioBound) {
       this._trackAudioBound = true;
       const clearStall = () => {
