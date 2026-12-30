@@ -35,7 +35,7 @@ function startSnowfall() {
   let stopped = false;
   const flakes = [];
   const mobile = window.matchMedia?.('(max-width: 820px)').matches || navigator.maxTouchPoints > 0;
-  const targetCount = mobile ? 78 : 125;
+  const targetCount = mobile ? 190 : 300;
   const random = (min, max) => min + Math.random() * (max - min);
 
   const makeFlake = (initial = false) => {

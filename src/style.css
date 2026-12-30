@@ -1575,7 +1575,7 @@ body.gesture-active .sound-toggle {
 }
 .welcome-tap {
   position: absolute;
-  left: calc(50% + 2px);
+  left: calc(50% + 1px);
   top: calc(60.5% + 6px);
   width: clamp(100px, 10.5%, 145px);
   aspect-ratio: 1;
