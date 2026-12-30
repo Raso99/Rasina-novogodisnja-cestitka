@@ -393,7 +393,7 @@ export class Controls {
     let charIndex = 0;
     let phase = 'to';
     let currentLineChars = [];
-    const typeDelay = 28;
+    const typeDelay = 55;
 
     const finishTyping = () => {
       cursor.remove();
