@@ -183,21 +183,18 @@ export class PhotoWall {
       sq.height = outSize;
       const sctx = sq.getContext('2d', { colorSpace: 'srgb' }) || sq.getContext('2d');
       if (sctx) {
-        // Popuni ceo krug mekom pozadinom, ali glavnu fotografiju prikaži celu
-        // kako lica i važni detalji ne bi bili odsečeni.
-        const cover = Math.max(outSize / img.width, outSize / img.height);
-        const bgW = img.width * cover;
-        const bgH = img.height * cover;
-        sctx.clearRect(0, 0, outSize, outSize);
-        sctx.save();
-        sctx.filter = 'blur(28px) brightness(0.82)';
-        sctx.drawImage(img, (outSize - bgW) * 0.5, (outSize - bgH) * 0.5, bgW, bgH);
-        sctx.restore();
-
-        const fit = Math.min(outSize / img.width, outSize / img.height) * 1.08;
+        // Fotografiju prikaži kao jedinstvenu celinu unutar kružnog medaljona.
+        // Bez zamućenog kvadratnog sloja i bez odsecanja lica ili ivica fotografije.
+        const fit = Math.min(outSize / img.width, outSize / img.height) * 1.16;
         const drawW = img.width * fit;
         const drawH = img.height * fit;
+        sctx.clearRect(0, 0, outSize, outSize);
+        sctx.save();
+        sctx.beginPath();
+        sctx.arc(outSize * 0.5, outSize * 0.5, outSize * 0.5, 0, Math.PI * 2);
+        sctx.clip();
         sctx.drawImage(img, (outSize - drawW) * 0.5, (outSize - drawH) * 0.5, drawW, drawH);
+        sctx.restore();
         tex.image = sq;
       } else {
         tex.image = img;
