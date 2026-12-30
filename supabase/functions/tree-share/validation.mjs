@@ -96,7 +96,7 @@ export function sanitizeManifest(value, shareId) {
       .map((line) => text(line, 80)),
   };
   const musicUrl = rawBlessing.musicUrl;
-  const allowedMusicPrefix = 'https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/muzika/';
+  const allowedMusicPrefix = 'https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/Muzika/';
   if (typeof musicUrl === 'string' && musicUrl.startsWith(allowedMusicPrefix) && musicUrl.length <= 2048) {
     blessing.musicUrl = musicUrl;
   }
