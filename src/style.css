@@ -1282,8 +1282,8 @@ a.tool-btn {
 }
 
 .poetry-to {
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
   font-weight: 600;
   font-size: clamp(23px, 3vw, 38px);
   color: #684323;
@@ -1293,8 +1293,8 @@ a.tool-btn {
 }
 
 .poetry-lines {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 500;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 600;
   font-size: clamp(19px, 2.1vw, 27px);
   line-height: 1.75;
   letter-spacing: 0.015em;
