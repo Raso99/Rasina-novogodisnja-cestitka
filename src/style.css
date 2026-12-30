@@ -1307,7 +1307,23 @@ a.tool-btn {
   font-family: Georgia, "Times New Roman", serif;
 }
 
-.poetry-line { min-height: 1.75em; }
+.poetry-line {
+  min-height: 1.75em;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+/* Nevidljivi puni tekst unapred rezerviše tačnu visinu papira pre kucanja. */
+.poetry-placeholder {
+  visibility: hidden;
+  white-space: pre-wrap;
+}
+.poetry-typed {
+  position: absolute;
+  inset: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .typing-cursor {
   display: inline-block;
