@@ -15,17 +15,16 @@ const sharedId = new URL(location.href).searchParams.get('s');
 let sharedTree;
 
 function startSnowfall() {
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return () => {};
 
   const snowCanvas = document.createElement('canvas');
   snowCanvas.id = 'snowfall';
   snowCanvas.setAttribute('aria-hidden', 'true');
   document.body.append(snowCanvas);
-
   const ctx = snowCanvas.getContext('2d', { alpha: true });
   if (!ctx) {
     snowCanvas.remove();
-    return;
+    return () => {};
   }
 
   let width = 0;
@@ -36,30 +35,28 @@ function startSnowfall() {
   let stopped = false;
   const flakes = [];
   const mobile = window.matchMedia?.('(max-width: 820px)').matches || navigator.maxTouchPoints > 0;
-  // A dense, layered field: tiny distant grains plus larger nearby flakes.
-  const targetCount = mobile ? 115 : 190;
-
+  const targetCount = mobile ? 78 : 125;
   const random = (min, max) => min + Math.random() * (max - min);
+
   const makeFlake = (initial = false) => {
-    const depth = Math.pow(Math.random(), 1.45);
+    const depth = Math.random();
     return {
-      x: random(-30, (width || window.innerWidth) + 30),
-      y: initial ? random(-height, height) : random(-45, -8),
-      radius: 0.55 + depth * (mobile ? 2.0 : 2.7),
-      fall: 24 + depth * 76,
-      windFactor: 0.48 + depth * 0.9,
+      x: random(0, width || window.innerWidth),
+      y: initial ? random(0, height || window.innerHeight) : random(-25, -5),
+      radius: 0.55 + depth * 1.05,
+      fall: 13 + depth * 30,
+      drift: random(-10, 10),
+      sway: random(5, 17),
       phase: random(0, Math.PI * 2),
-      flutter: random(7, 28),
-      alpha: 0.22 + depth * 0.68,
-      depth,
-      angle: random(-0.25, 0.25),
+      frequency: random(0.00045, 0.00105),
+      alpha: 0.28 + depth * 0.48,
     };
   };
 
   const resize = () => {
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.7);
+    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     snowCanvas.width = Math.round(width * dpr);
     snowCanvas.height = Math.round(height * dpr);
     snowCanvas.style.width = width + 'px';
@@ -76,44 +73,29 @@ function startSnowfall() {
       frame = 0;
       return;
     }
-    const dt = Math.min((time - (lastTime || time)) / 1000, 0.035);
+    const dt = Math.min((time - (lastTime || time)) / 1000, 0.04);
     lastTime = time;
     ctx.clearRect(0, 0, width, height);
 
-    // Wind comes in broad, shifting gusts rather than a constant sideways drift.
-    const gust = Math.sin(time * 0.00019) * 48
-      + Math.sin(time * 0.000071 + 1.7) * 34
-      + Math.sin(time * 0.00043 + 0.8) * 17;
-    const gustChange = Math.sin(time * 0.00011 + 2.2) * 0.34;
-
+    // Each flake drifts independently, gently swaying as it falls.
+    const softBreeze = Math.sin(time * 0.00016) * 5 + Math.sin(time * 0.00031 + 1.4) * 3;
     for (const flake of flakes) {
-      const flutter = Math.sin(time * 0.0012 + flake.phase) * flake.flutter;
-      const vx = (gust + flutter + gustChange * 32) * flake.windFactor;
-      const vy = flake.fall;
+      const sway = Math.sin(time * flake.frequency + flake.phase) * flake.sway;
+      const vx = flake.drift + sway + softBreeze;
       flake.x += vx * dt;
-      flake.y += vy * dt;
-      const speed = Math.hypot(vx, vy);
-      const streak = Math.min(13, speed * 0.075) * (0.35 + flake.depth);
+      flake.y += flake.fall * dt;
 
-      if (flake.y > height + 24 || flake.x < -45 || flake.x > width + 45) {
+      if (flake.y > height + 8 || flake.x < -20 || flake.x > width + 20) {
         Object.assign(flake, makeFlake());
-        // Let wind carry replacement flakes in from the upwind edge.
-        if (vx > 0) flake.x = random(-35, width * 0.25);
-        else flake.x = random(width * 0.75, width + 35);
+        if (flake.x < -20) flake.x = width + 5;
+        else if (flake.x > width + 20) flake.x = -5;
       }
 
-      ctx.beginPath();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = `rgba(255,255,255,${flake.alpha * 0.72})`;
-      ctx.lineWidth = Math.max(0.65, flake.radius * 0.72);
-      ctx.moveTo(flake.x - vx / (speed || 1) * streak, flake.y - vy / (speed || 1) * streak);
-      ctx.lineTo(flake.x, flake.y);
-      ctx.stroke();
-
+      // Soft, round flakes only: no long trails or meteor-like streaks.
       ctx.beginPath();
       ctx.fillStyle = `rgba(255,255,255,${flake.alpha})`;
-      ctx.shadowColor = 'rgba(225,240,255,0.72)';
-      ctx.shadowBlur = flake.radius > 1.7 ? 7 : 2.5;
+      ctx.shadowColor = 'rgba(235,245,255,0.45)';
+      ctx.shadowBlur = flake.radius > 1.25 ? 3 : 1.2;
       ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -123,18 +105,19 @@ function startSnowfall() {
 
   resize();
   window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('orientationchange', () => window.setTimeout(resize, 180), { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !frame) {
+  const onVisibility = () => {
+    if (!document.hidden && !frame && !stopped) {
       lastTime = 0;
       frame = window.requestAnimationFrame(draw);
     }
-  });
+  };
+  document.addEventListener('visibilitychange', onVisibility);
   frame = window.requestAnimationFrame(draw);
   return () => {
     stopped = true;
     window.cancelAnimationFrame(frame);
     window.removeEventListener('resize', resize);
+    document.removeEventListener('visibilitychange', onVisibility);
     snowCanvas.remove();
   };
 }
