@@ -355,10 +355,10 @@ export class Controls {
           this.poetryToEl.textContent = toChars.slice(0, i + 1).join('');
           this.poetryToEl.appendChild(cursor);
         }, t);
-        t += 36;
+        t += 88;
       });
-      lastCharacterAt = t - 36;
-      t += 160;
+      lastCharacterAt = t - 88;
+      t += 280;
     }
 
     (this.blessing.lines || []).forEach((lineText) => {
@@ -376,10 +376,10 @@ export class Controls {
           lineDiv.textContent = chars.slice(0, ci + 1).join('');
           lineDiv.appendChild(cursor);
         }, t);
-        t += 38;
+        t += 92;
       });
-      lastCharacterAt = t - 38;
-      t += 120;
+      lastCharacterAt = t - 92;
+      t += 260;
     });
 
     // 最后一个字出现后淡出 3 秒，再检查是否有内容可播放。
