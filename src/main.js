@@ -284,6 +284,7 @@ async function start() {
   const beginWelcome = () => {
     if (welcomeStarted) return;
     welcomeStarted = true;
+    welcomeGate.classList.add('is-opening');
     welcomeGate.classList.add('is-leaving');
     stopWelcomeSnowfall();
     sound.unlock({ fromGesture: true });
