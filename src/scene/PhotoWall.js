@@ -38,8 +38,8 @@ export class PhotoWall {
     this._localRay = new THREE.Ray();
     this._inverse = new THREE.Matrix4();
 
-    this.photoRadius = 0.53;
-    this.frameSize = 1.50;
+    this.photoRadius = 0.57;
+    this.frameSize = 1.42;
     this.sharedOrbGeom = new THREE.SphereGeometry(0.63, 40, 28);
     this.sharedPhotoGeom = new THREE.CircleGeometry(this.photoRadius, 64);
     this.sharedBackGeom = this.sharedPhotoGeom.clone();
@@ -143,12 +143,33 @@ export class PhotoWall {
     ctx.arc(cx, cy, rInner + 2.5, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255, 242, 213, 0.58)';
+    // Diskretan unutrašnji svetlucavi prsten i gornji odsjaj daju kugli
+    // dublji, poliran izgled bez zadiranja u fotografiju.
+    ctx.strokeStyle = 'rgba(255, 248, 225, 0.34)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rInner + 6, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 242, 213, 0.72)';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.arc(cx, cy, rOuter - 5, -2.38, -1.72);
     ctx.stroke();
+
+    // Sitni svetlosni odsjaji na metalnom obodu.
+    for (const angle of [-2.18, -0.96, 0.42, 2.52]) {
+      const x = cx + Math.cos(angle) * (rOuter - 12);
+      const y = cy + Math.sin(angle) * (rOuter - 12);
+      const glint = ctx.createRadialGradient(x, y, 0, x, y, 9);
+      glint.addColorStop(0, 'rgba(255, 255, 238, 0.88)');
+      glint.addColorStop(1, 'rgba(255, 235, 190, 0)');
+      ctx.fillStyle = glint;
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, TURN);
+      ctx.fill();
+    }
 
     const frameTex = new THREE.CanvasTexture(c);
     frameTex.colorSpace = THREE.SRGBColorSpace;
@@ -183,9 +204,9 @@ export class PhotoWall {
       sq.height = outSize;
       const sctx = sq.getContext('2d', { colorSpace: 'srgb' }) || sq.getContext('2d');
       if (sctx) {
-        // Fotografiju prikaži kao jedinstvenu celinu unutar kružnog medaljona.
-        // Bez zamućenog kvadratnog sloja i bez odsecanja lica ili ivica fotografije.
-        const fit = Math.min(outSize / img.width, outSize / img.height) * 1.16;
+        // Uvećaj fotografiju tako da potpuno ispuni kružni otvor medaljona.
+        // Odnos stranica ostaje sačuvan, a višak se odseca samo izvan kružnog otvora.
+        const fit = Math.max(outSize / img.width, outSize / img.height) * 1.015;
         const drawW = img.width * fit;
         const drawH = img.height * fit;
         sctx.clearRect(0, 0, outSize, outSize);
