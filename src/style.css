@@ -1517,3 +1517,20 @@ body.gesture-active .sound-toggle {
   z-index: 2;
   pointer-events: none;
 }
+
+
+/* 初始欢迎页：任何场景动画和音乐都 чекају први додир. */
+.welcome-gate {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: 24px; background: radial-gradient(ellipse at 50% 42%, #17251f 0%, #080a0b 55%, #030205 100%);
+  color: #f8edcf; cursor: pointer; touch-action: manipulation;
+  transition: opacity .8s ease, transform .8s ease;
+}
+.welcome-gate.is-leaving { opacity: 0; transform: scale(1.035); pointer-events: none; }
+.welcome-card { width: min(90vw, 440px); padding: 42px 28px; text-align: center; border: 1px solid rgba(224,187,119,.55); border-radius: 18px; background: linear-gradient(145deg, rgba(27,38,31,.96), rgba(8,9,12,.97)); box-shadow: 0 20px 80px #000a, inset 0 0 30px #d5ad5520; }
+.welcome-star { color: #e9c77d; font-size: 42px; text-shadow: 0 0 24px #e9c77d88; }
+.welcome-card h2 { margin: 12px 0 18px; font: 600 clamp(27px,7vw,36px) Georgia,serif; }
+.welcome-card p { color: #e7d9bd; font: 17px/1.7 Georgia,serif; }
+.welcome-card .welcome-action { margin-top: 30px; color: #f3cf86; font: 600 14px/1.5 system-ui,sans-serif; letter-spacing: .04em; }
+.welcome-tap { display: inline-block; margin-top: 12px; color: #e9c77d; font-size: 24px; animation: welcome-pulse 1.8s ease-in-out infinite; }
+@keyframes welcome-pulse { 0%,100% { opacity:.45; transform:scale(.85) } 50% { opacity:1; transform:scale(1.2) } }
