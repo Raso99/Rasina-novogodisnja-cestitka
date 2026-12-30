@@ -14,6 +14,93 @@ const errorText = document.getElementById('webgl-error-text');
 const sharedId = new URL(location.href).searchParams.get('s');
 let sharedTree;
 
+function startSnowfall() {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+  const snowCanvas = document.createElement('canvas');
+  snowCanvas.id = 'snowfall';
+  snowCanvas.setAttribute('aria-hidden', 'true');
+  document.body.append(snowCanvas);
+
+  const ctx = snowCanvas.getContext('2d', { alpha: true });
+  if (!ctx) {
+    snowCanvas.remove();
+    return;
+  }
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let lastTime = 0;
+  let frame = 0;
+  const flakes = [];
+  const mobile = window.matchMedia?.('(max-width: 820px)').matches || navigator.maxTouchPoints > 0;
+  const targetCount = mobile ? 48 : 86;
+
+  const random = (min, max) => min + Math.random() * (max - min);
+  const makeFlake = (initial = false) => ({
+    x: random(0, width || window.innerWidth),
+    y: initial ? random(-height, height) : random(-35, -5),
+    radius: random(0.7, mobile ? 2.1 : 2.7),
+    speed: random(18, 54),
+    drift: random(-10, 10),
+    phase: random(0, Math.PI * 2),
+    sway: random(5, 19),
+    alpha: random(0.35, 0.88),
+  });
+
+  const resize = () => {
+    const rect = snowCanvas.getBoundingClientRect();
+    width = Math.max(1, rect.width || window.innerWidth);
+    height = Math.max(1, rect.height || window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    snowCanvas.width = Math.round(width * dpr);
+    snowCanvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes.length = 0;
+    for (let i = 0; i < targetCount; i++) flakes.push(makeFlake(true));
+  };
+
+  const draw = (time) => {
+    if (document.hidden) {
+      lastTime = 0;
+      frame = 0;
+      return;
+    }
+    const dt = Math.min((time - (lastTime || time)) / 1000, 0.04);
+    lastTime = time;
+    ctx.clearRect(0, 0, width, height);
+
+    for (const flake of flakes) {
+      flake.y += flake.speed * dt;
+      flake.x += (flake.drift + Math.sin(time * 0.00055 + flake.phase) * flake.sway) * dt;
+      if (flake.y > height + 8) Object.assign(flake, makeFlake());
+      if (flake.x < -12) flake.x = width + 8;
+      if (flake.x > width + 12) flake.x = -8;
+
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(255, 250, 244, ${flake.alpha})`;
+      ctx.shadowColor = 'rgba(225, 239, 255, 0.42)';
+      ctx.shadowBlur = flake.radius > 1.8 ? 5 : 2;
+      ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    frame = window.requestAnimationFrame(draw);
+  };
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('orientationchange', () => window.setTimeout(resize, 180), { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !frame) {
+      lastTime = 0;
+      frame = window.requestAnimationFrame(draw);
+    }
+  });
+  frame = window.requestAnimationFrame(draw);
+}
+
 function showFatalError(msg) {
   errorText.textContent = msg;
   errorOverlay.classList.remove('hidden');
@@ -49,6 +136,7 @@ function showFatalError(msg) {
 }
 
 async function start() {
+  startSnowfall();
   const sound = new SoundEngine({ deferStart: true });
   const tryUnlockAudio = (e) => {
     if (e.target?.closest?.('#btn-sound, #btn-music-next')) return;
