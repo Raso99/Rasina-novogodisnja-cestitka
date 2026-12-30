@@ -95,6 +95,11 @@ export function sanitizeManifest(value, shareId) {
       .slice(0, 12)
       .map((line) => text(line, 80)),
   };
+  const musicUrl = rawBlessing.musicUrl;
+  const allowedMusicPrefix = 'https://emkrbytpybzqdtkzxghd.supabase.co/storage/v1/object/public/muzika/';
+  if (typeof musicUrl === 'string' && musicUrl.startsWith(allowedMusicPrefix) && musicUrl.length <= 2048) {
+    blessing.musicUrl = musicUrl;
+  }
   for (const [key, max] of [['sender', 16], ['fireworkText', 24]]) {
     const value = rawBlessing[key];
     if (typeof value !== 'string') continue;
