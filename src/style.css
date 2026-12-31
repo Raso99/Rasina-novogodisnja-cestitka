@@ -1817,3 +1817,26 @@ body.shared-mode .intro-poetry {
 @media (prefers-reduced-motion: reduce) {
   .tree-gesture-hint.is-visible, .tree-gesture-hand, .tree-gesture-text { animation-duration: .01ms; }
 }
+
+
+/* Dugme za raniji izlazak iz deljene čestitke. */
+.exit-greeting-btn {
+  display: none;
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255,255,255,.62);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(12, 10, 18, .72);
+  box-shadow: 0 2px 16px rgba(0,0,0,.38), 0 0 12px rgba(255,255,255,.18);
+  font: 300 30px/1 Arial, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+body.shared-mode .intro-poetry.is-visible .exit-greeting-btn { display: grid; place-items: center; }
+.exit-greeting-btn:active { transform: scale(.94); }
