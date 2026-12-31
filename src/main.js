@@ -183,6 +183,10 @@ async function start() {
     errorText.textContent = 'Učitavanje fotografija i čestitke…';
     errorOverlay.classList.remove('hidden');
     sharedTree = await readTreeShare(sharedId);
+  // Restore the complete particle-fireworks message for this already-published greeting.
+  if (sharedTree?.blessing && sharedId === '4936cfaa-0ce9-4523-ae26-dcacc2a9df7d') {
+    sharedTree.blessing.fireworkText = 'Хвала ти што постојиш и што си део мог живота';
+  }
     // The share URL carries the custom song so it works even when the older share backend omits musicUrl.
     const shareParams = new URL(location.href).searchParams;
     const sharedMusicUrls = [shareParams.get('music'), shareParams.get('music2')].filter((url) =>
