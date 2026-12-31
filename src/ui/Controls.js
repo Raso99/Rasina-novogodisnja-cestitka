@@ -456,10 +456,11 @@ export class Controls {
           currentLineChars.push(lineChars[charIndex++]);
           typed.textContent = currentLineChars.join('');
           typed.appendChild(cursor);
-          // Prati ispisivanje i pomeraj samo kada je kursor stigao do dna papira.
+          // Nežno prati kursor: pomeri papir tek kada je oko 28 px od donje ivice.
           const letter = this.poetryLetter;
-          if (letter.scrollHeight - letter.scrollTop - letter.clientHeight < 72) {
-            letter.scrollTop = letter.scrollHeight;
+          const distanceToBottom = letter.scrollHeight - letter.scrollTop - letter.clientHeight;
+          if (distanceToBottom < 28 && letter.scrollHeight > letter.clientHeight) {
+            letter.scrollTo({ top: letter.scrollHeight, behavior: 'smooth' });
           }
           schedule(typeNext, typeDelay);
           return;
