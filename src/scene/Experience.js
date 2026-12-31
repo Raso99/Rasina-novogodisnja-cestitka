@@ -231,7 +231,7 @@ export class Experience {
       } else if (!playing && this.fireworkCountdown) {
         this.cancelCountdown();
       }
-      this.onPhotoFireworksChange(playing, failed);
+      this.onPhotoFireworksChange(playing, failed, completion);
     }, undefined, this.playFireworksWithoutPhotos, this.onFireworkSound);
 
     this.scene.add(this.treeParticles.group);
