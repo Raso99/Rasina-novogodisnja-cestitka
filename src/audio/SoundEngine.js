@@ -96,6 +96,19 @@ export class SoundEngine {
     return CHRISTMAS_TRACKS[this.currentTrackIdx] || CHRISTMAS_TRACKS[0];
   }
 
+  get currentTrackName() {
+    if (this.customTrackUrls.length) {
+      const url = this.customTrackUrls[this.customTrackIndex] || this.customTrackUrls[0];
+      try {
+        const file = decodeURIComponent(new URL(url).pathname.split('/').pop() || '');
+        return file.replace(/^[0-9a-f-]{30,}-/i, '').replace(/[-_]+/g, ' ').replace(/\\.mp3$/i, '') || 'Pesma';
+      } catch {
+        return 'Pesma';
+      }
+    }
+    return this.currentTrack.name;
+  }
+
   setOnChange(cb) {
     this.onChange = cb || (() => {});
   }
@@ -961,15 +974,30 @@ export class SoundEngine {
   }
 
   async nextTrack() {
-    this.currentTrackIdx = (this.currentTrackIdx + 1) % CHRISTMAS_TRACKS.length;
     this.noteStep = 0;
     this.enabled = true;
     this.readyToPlay = true;
+
+    // When a greeting contains uploaded songs, cycle those songs instead of
+    // switching to the unrelated built-in synthesizer playlist.
+    if (this.customTrackUrls.length) {
+      this.customTrackIndex = (this.customTrackIndex + 1) % this.customTrackUrls.length;
+      this._audioTrackFailed.clear();
+      this.stopMusicPlayback({ resetTime: true });
+      await this.unlock({ fromGesture: true });
+      if (this.enabled && !this.musicTimer && !this._trackAudioPlaying) {
+        await this._startAudioTrack(this.currentTrack, { fromGesture: true });
+      }
+      this._emitChange();
+      return { name: this.currentTrackName };
+    }
+
+    this.currentTrackIdx = (this.currentTrackIdx + 1) % CHRISTMAS_TRACKS.length;
     this.stopMusicPlayback({ resetTime: true });
     await this.unlock({ fromGesture: true });
     if (this.enabled && !this.musicTimer && !this._trackAudioPlaying) {
       if (this._shouldUseAudioTrack(this.currentTrack)) {
-        await this._startAudioTrack(this.currentTrack);
+        await this._startAudioTrack(this.currentTrack, { fromGesture: true });
       } else if (this.ctx?.state === 'running') {
         this._startSynthPlayback(this.currentTrack);
       }
