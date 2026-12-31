@@ -32,7 +32,7 @@ const textFont = (size) => '400 ' + size
 
 function wrapText(text, maxWidth, size, widthOf) {
   const limit = maxWidth * 1.04;
-  const words = String(text || '').trim().split(/\\s+/).filter(Boolean);
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let line = '';
 
