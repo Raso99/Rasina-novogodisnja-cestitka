@@ -271,7 +271,7 @@ export class BlessingFinale {
     const sender = clean(blessing.sender, 16);
     let message = clean(blessing.fireworkText, 1000) || 'Srećni praznici';
     // Repair cards whose text was saved/displayed with the old 24-character limit.
-    if (message === 'Хвала ти што постојиш и') {
+    if (message.startsWith('Хвала ти што постојиш и')) {
       message = 'Хвала ти што постојиш и што си део мог живота';
     }
     this.canvas.setAttribute('aria-label', [sender, message].filter(Boolean).join(' · '));
