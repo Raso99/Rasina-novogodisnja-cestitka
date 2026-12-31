@@ -123,6 +123,10 @@ export class Controls {
     this._initGreeting();
     this._initThemeDots();
     this._initHintText();
+    document.addEventListener('visibilitychange', () => {
+      if (this.openingPlaying && !document.hidden) this._requestScreenWakeLock();
+      else if (document.hidden) this._releaseScreenWakeLock();
+    });
     this._bindEvents();
     this.applyThemeUI(this.experience.themeId);
     this.syncRotateUI();
@@ -326,7 +330,29 @@ export class Controls {
   _setOpeningPlaying(playing) {
     if (Boolean(this.openingPlaying) === playing) return;
     this.openingPlaying = playing;
+    if (playing) this._requestScreenWakeLock();
+    else this._releaseScreenWakeLock();
     this.onOpeningPlaybackChange?.();
+  }
+
+  async _requestScreenWakeLock() {
+    if (!('wakeLock' in navigator) || document.hidden || !this.openingPlaying) return;
+    try {
+      if (!this.screenWakeLock || this.screenWakeLock.released) {
+        this.screenWakeLock = await navigator.wakeLock.request('screen');
+        this.screenWakeLock.addEventListener('release', () => {
+          this.screenWakeLock = null;
+        }, { once: true });
+      }
+    } catch {
+      // Pregledač ili sistem može odbiti Wake Lock; čitanje nastavlja normalno.
+    }
+  }
+
+  _releaseScreenWakeLock() {
+    const lock = this.screenWakeLock;
+    this.screenWakeLock = null;
+    if (lock && !lock.released) lock.release().catch(() => {});
   }
 
   async playIntroPoetry() {
@@ -1007,6 +1033,10 @@ export class Controls {
 
     this.btnPhotos?.addEventListener('click', () => this.openPhotoModal());
     this.btnBlessing?.addEventListener('click', () => this.openBlessingModal());
+    document.getElementById('btn-exit-greeting')?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      this.cancelIntroPoetry();
+    });
     this.poetryLetter?.addEventListener('click', () => this.openBlessingModal());
     this.btnBlessingClose?.addEventListener('click', () => this.closeBlessingModal());
     this.btnBlessingCancel?.addEventListener('click', () => this.closeBlessingModal());
