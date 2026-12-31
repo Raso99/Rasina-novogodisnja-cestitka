@@ -456,11 +456,16 @@ export class Controls {
           currentLineChars.push(lineChars[charIndex++]);
           typed.textContent = currentLineChars.join('');
           typed.appendChild(cursor);
-          // Nežno prati kursor: pomeri papir tek kada je oko 28 px od donje ivice.
+          // Prati stvarni položaj kursora, jer skriveni tekst unapred rezerviše
+          // visinu celog pisma i scrollHeight zato ne pokazuje gde je kursor.
           const letter = this.poetryLetter;
-          const distanceToBottom = letter.scrollHeight - letter.scrollTop - letter.clientHeight;
-          if (distanceToBottom < 28 && letter.scrollHeight > letter.clientHeight) {
-            letter.scrollTo({ top: letter.scrollHeight, behavior: 'smooth' });
+          const cursorRect = cursor.getBoundingClientRect();
+          const letterRect = letter.getBoundingClientRect();
+          const visibleBottom = letterRect.bottom - letter.clientTop - 28;
+          const overflow = cursorRect.bottom - visibleBottom;
+          if (overflow > 0 && letter.scrollHeight > letter.clientHeight) {
+            // Sitni pomaci prate slova bez stalnog restartovanja smooth animacije.
+            letter.scrollTop += overflow;
           }
           schedule(typeNext, typeDelay);
           return;
