@@ -224,13 +224,6 @@ async function start() {
       controls?.playIntroPoetry();
       syncPlayback();
       handController.schedulePreload();
-      const gestureHint = document.getElementById('tree-gesture-hint');
-      if (gestureHint) {
-        gestureHint.classList.remove('is-visible');
-        void gestureHint.offsetWidth;
-        gestureHint.classList.add('is-visible');
-        window.setTimeout(() => gestureHint.classList.remove('is-visible'), 3900);
-      }
     },
     onFocusChange: (photoId) => {
       controls?.syncModeUI();
@@ -238,9 +231,18 @@ async function start() {
     },
     onReticleUpdate: (st) => controls?.updateReticle(st),
     onCanvasTap: () => landscape?.toggleControls(),
-    onPhotoFireworksChange: (playing, failed) => {
+    onPhotoFireworksChange: (playing, failed, completion) => {
       controls?.syncPhotoFireworksUI(playing, failed);
       syncPlayback();
+      if (!playing && completion?.hadPhotos) {
+        const gestureHint = document.getElementById('tree-gesture-hint');
+        if (gestureHint) {
+          gestureHint.classList.remove('is-visible');
+          void gestureHint.offsetWidth;
+          gestureHint.classList.add('is-visible');
+          window.setTimeout(() => gestureHint.classList.remove('is-visible'), 3900);
+        }
+      }
     },
     playFireworksWithoutPhotos: (complete) => controls.playFireworksWithoutPhotos(complete),
   });
