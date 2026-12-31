@@ -104,7 +104,7 @@ export function sanitizeManifest(value, shareId) {
     blessing.musicUrls = musicUrls;
     blessing.musicUrl = musicUrls[0];
   }
-  for (const [key, max] of [['sender', 16], ['fireworkText', 24]]) {
+  for (const [key, max] of [['sender', 16], ['fireworkText', 1000]]) {
     const value = rawBlessing[key];
     if (typeof value !== 'string') continue;
     const line = Array.from(value.trim().replace(/\s+/g, ' ')).slice(0, max).join('');
