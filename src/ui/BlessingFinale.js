@@ -31,23 +31,36 @@ const textFont = (size) => '400 ' + size
   + 'px "Long Cang", "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "Noto Serif SC", Georgia, serif';
 
 function wrapText(text, maxWidth, size, widthOf) {
-  if (widthOf(text) <= maxWidth * 1.18) return [text];
-  const chars = Array.from(text);
-  let lines = [text];
-  let best = Infinity;
-  for (let i = 1; i < chars.length; i++) {
-    const left = chars.slice(0, i).join('').trim();
-    const right = chars.slice(i).join('').trim();
-    if (!left || !right) continue;
-    const penalty = /^[，、。！？；：,.!?;:]/.test(right)
-      || (/[a-z0-9]$/i.test(chars[i - 1]) && /^[a-z0-9]/i.test(chars[i]));
-    const score = Math.max(widthOf(left), widthOf(right)) + (penalty ? size * 1.35 : 0);
-    if (score < best) {
-      best = score;
-      lines = [left, right];
+  const limit = maxWidth * 1.04;
+  const words = String(text || '').trim().split(/\\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+
+  const pushLongWord = (word) => {
+    let part = '';
+    for (const char of Array.from(word)) {
+      const candidate = part + char;
+      if (part && widthOf(candidate) > limit) {
+        lines.push(part);
+        part = char;
+      } else {
+        part = candidate;
+      }
     }
+    return part;
+  };
+
+  for (const word of words) {
+    const candidate = line ? line + ' ' + word : word;
+    if (widthOf(candidate) <= limit) {
+      line = candidate;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = widthOf(word) <= limit ? word : pushLongWord(word);
   }
-  return lines;
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
 }
 
 // 先将文字绘制到小画布，再从字形内部采样火星的位置。
@@ -261,7 +274,7 @@ export class BlessingFinale {
       return;
     }
     const sender = clean(blessing.sender, 16);
-    const message = clean(blessing.fireworkText, 24) || 'Srećni praznici';
+    const message = clean(blessing.fireworkText, 1000) || 'Srećni praznici';
     this.canvas.setAttribute('aria-label', [sender, message].filter(Boolean).join(' · '));
     this.canvas.hidden = false;
 
