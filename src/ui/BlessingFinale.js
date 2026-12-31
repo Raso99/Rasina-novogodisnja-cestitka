@@ -31,35 +31,28 @@ const textFont = (size) => '400 ' + size
   + 'px "Long Cang", "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "Noto Serif SC", Georgia, serif';
 
 function wrapText(text, maxWidth, size, widthOf) {
-  const limit = maxWidth * 1.04;
-  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const limit = maxWidth * 0.94;
+  const source = Array.from(String(text || '').trim());
   const lines = [];
   let line = '';
 
-  const pushLongWord = (word) => {
-    let part = '';
-    for (const char of Array.from(word)) {
-      const candidate = part + char;
-      if (part && widthOf(candidate) > limit) {
-        lines.push(part);
-        part = char;
-      } else {
-        part = candidate;
-      }
-    }
-    return part;
-  };
-
-  for (const word of words) {
-    const candidate = line ? line + ' ' + word : word;
-    if (widthOf(candidate) <= limit) {
+  for (const char of source) {
+    const candidate = line + char;
+    if (widthOf(candidate) <= limit || !line) {
       line = candidate;
       continue;
     }
-    if (line) lines.push(line);
-    line = widthOf(word) <= limit ? word : pushLongWord(word);
+    const breakAt = line.lastIndexOf(' ');
+    if (breakAt > 0) {
+      const remainder = line.slice(breakAt + 1);
+      lines.push(line.slice(0, breakAt).trim());
+      line = remainder + char;
+    } else {
+      lines.push(line.trim());
+      line = char === ' ' ? '' : char;
+    }
   }
-  if (line) lines.push(line);
+  if (line.trim()) lines.push(line.trim());
   return lines.length ? lines : [''];
 }
 
