@@ -905,7 +905,7 @@ export class Controls {
     const playing = Boolean(this.sound?.isPlaying);
     const pending = Boolean(this.sound?.isPendingUnlock);
     const on = playing || pending;
-    const trackName = this.sound?.currentTrack?.name || '';
+    const trackName = this.sound?.currentTrackName || this.sound?.currentTrack?.name || '';
     if (this.btnSound) {
       this.btnSound.classList.toggle('active', playing);
       this.btnSound.classList.toggle('pending', pending);
