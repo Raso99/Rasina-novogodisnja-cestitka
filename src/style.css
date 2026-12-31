@@ -1747,3 +1747,61 @@ body.shared-mode .intro-poetry {
   pointer-events: auto;
   touch-action: auto;
 }
+
+
+/* Kratko uputstvo nakon završetka uvodne animacije jelke. */
+.tree-gesture-hint {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: max(11vh, 72px);
+  width: min(88vw, 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  text-align: center;
+}
+.tree-gesture-hint.is-visible {
+  visibility: visible;
+  animation: tree-hint-show 3.9s ease-in-out both;
+}
+.tree-gesture-hand {
+  display: block;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: clamp(48px, 10vw, 66px);
+  line-height: 1;
+  filter: drop-shadow(0 0 9px rgba(255, 218, 133, .75));
+  transform-origin: 50% 85%;
+  animation: tree-finger-sway .58s ease-in-out infinite alternate;
+}
+.tree-gesture-text {
+  color: #fff3c8;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(17px, 4.3vw, 21px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .025em;
+  text-shadow: 0 0 5px #fff2bd, 0 0 12px rgba(255, 207, 103, .95), 0 0 24px rgba(255, 171, 55, .7);
+  animation: tree-hint-glow 1.15s ease-in-out infinite alternate;
+}
+@keyframes tree-finger-sway {
+  from { transform: rotate(-13deg) translateX(-3px); }
+  to { transform: rotate(13deg) translateX(3px); }
+}
+@keyframes tree-hint-glow {
+  from { opacity: .78; filter: brightness(.9); }
+  to { opacity: 1; filter: brightness(1.3); }
+}
+@keyframes tree-hint-show {
+  0% { opacity: 0; transform: translate(-50%, 12px); }
+  12%, 76% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -8px); visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-gesture-hint.is-visible, .tree-gesture-hand, .tree-gesture-text { animation-duration: .01ms; }
+}
