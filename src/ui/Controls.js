@@ -395,6 +395,57 @@ export class Controls {
 
     const cursor = document.createElement('span');
     cursor.className = 'typing-cursor';
+
+    // Glatko prati kursor, ali nikada ne preuzima kontrolu od čitaoca.
+    const letter = this.poetryLetter;
+    let autoFollow = true;
+    let scrollFrame = 0;
+    let touchY = null;
+    let scrollTarget = letter.scrollTop;
+    const stopAutoScroll = () => {
+      autoFollow = false;
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      scrollFrame = 0;
+    };
+    const nearBottom = () => letter.scrollHeight - letter.scrollTop - letter.clientHeight < 48;
+    letter.addEventListener('wheel', (event) => {
+      if (event.deltaY < 0) stopAutoScroll();
+      else if (event.deltaY > 0 && nearBottom()) autoFollow = true;
+    }, { passive: true });
+    letter.addEventListener('touchstart', (event) => {
+      touchY = event.touches[0]?.clientY ?? null;
+    }, { passive: true });
+    letter.addEventListener('touchmove', (event) => {
+      const nextY = event.touches[0]?.clientY;
+      if (touchY !== null && nextY !== undefined) {
+        if (nextY > touchY + 2) stopAutoScroll();
+        else if (nextY < touchY - 2 && nearBottom()) autoFollow = true;
+      }
+      touchY = nextY ?? touchY;
+    }, { passive: true });
+
+    const followTypingCursor = () => {
+      if (!autoFollow || scrollFrame) return;
+      const cursorRect = cursor.getBoundingClientRect();
+      const letterRect = letter.getBoundingClientRect();
+      const visibleBottom = letterRect.bottom - letter.clientTop - 28;
+      const overflow = cursorRect.bottom - visibleBottom;
+      if (overflow <= 0 || letter.scrollHeight <= letter.clientHeight) return;
+      scrollTarget = Math.min(letter.scrollHeight - letter.clientHeight, letter.scrollTop + overflow);
+      const animateScroll = () => {
+        if (!autoFollow) { scrollFrame = 0; return; }
+        const remaining = scrollTarget - letter.scrollTop;
+        if (Math.abs(remaining) < 0.7) {
+          letter.scrollTop = scrollTarget;
+          scrollFrame = 0;
+          return;
+        }
+        letter.scrollTop += remaining * 0.16;
+        scrollFrame = requestAnimationFrame(animateScroll);
+      };
+      scrollFrame = requestAnimationFrame(animateScroll);
+    };
+
     const chars = Array.from(toText);
     let lineIndex = 0;
     let charIndex = 0;
@@ -456,17 +507,7 @@ export class Controls {
           currentLineChars.push(lineChars[charIndex++]);
           typed.textContent = currentLineChars.join('');
           typed.appendChild(cursor);
-          // Prati stvarni položaj kursora, jer skriveni tekst unapred rezerviše
-          // visinu celog pisma i scrollHeight zato ne pokazuje gde je kursor.
-          const letter = this.poetryLetter;
-          const cursorRect = cursor.getBoundingClientRect();
-          const letterRect = letter.getBoundingClientRect();
-          const visibleBottom = letterRect.bottom - letter.clientTop - 28;
-          const overflow = cursorRect.bottom - visibleBottom;
-          if (overflow > 0 && letter.scrollHeight > letter.clientHeight) {
-            // Sitni pomaci prate slova bez stalnog restartovanja smooth animacije.
-            letter.scrollTop += overflow;
-          }
+          followTypingCursor();
           schedule(typeNext, typeDelay);
           return;
         }
