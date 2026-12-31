@@ -224,6 +224,13 @@ async function start() {
       controls?.playIntroPoetry();
       syncPlayback();
       handController.schedulePreload();
+      const gestureHint = document.getElementById('tree-gesture-hint');
+      if (gestureHint) {
+        gestureHint.classList.remove('is-visible');
+        void gestureHint.offsetWidth;
+        gestureHint.classList.add('is-visible');
+        window.setTimeout(() => gestureHint.classList.remove('is-visible'), 3900);
+      }
     },
     onFocusChange: (photoId) => {
       controls?.syncModeUI();
