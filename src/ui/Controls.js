@@ -428,13 +428,14 @@ export class Controls {
     }, { passive: true, signal: scrollAbort.signal });
 
     const followTypingCursor = () => {
-      if (!autoFollow || scrollFrame) return;
+      if (!autoFollow) return;
       const cursorRect = cursor.getBoundingClientRect();
       const letterRect = letter.getBoundingClientRect();
       const visibleBottom = letterRect.bottom - letter.clientTop - 28;
       const overflow = cursorRect.bottom - visibleBottom;
       if (overflow <= 0 || letter.scrollHeight <= letter.clientHeight) return;
       scrollTarget = Math.min(letter.scrollHeight - letter.clientHeight, letter.scrollTop + overflow);
+      if (scrollFrame) return;
       const animateScroll = () => {
         if (!autoFollow) { scrollFrame = 0; return; }
         const remaining = scrollTarget - letter.scrollTop;
