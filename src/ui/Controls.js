@@ -402,6 +402,9 @@ export class Controls {
     let scrollFrame = 0;
     let touchY = null;
     let scrollTarget = letter.scrollTop;
+    this._poetryScrollAbort?.abort();
+    const scrollAbort = new AbortController();
+    this._poetryScrollAbort = scrollAbort;
     const stopAutoScroll = () => {
       autoFollow = false;
       if (scrollFrame) cancelAnimationFrame(scrollFrame);
@@ -411,10 +414,10 @@ export class Controls {
     letter.addEventListener('wheel', (event) => {
       if (event.deltaY < 0) stopAutoScroll();
       else if (event.deltaY > 0 && nearBottom()) autoFollow = true;
-    }, { passive: true });
+    }, { passive: true, signal: scrollAbort.signal });
     letter.addEventListener('touchstart', (event) => {
       touchY = event.touches[0]?.clientY ?? null;
-    }, { passive: true });
+    }, { passive: true, signal: scrollAbort.signal });
     letter.addEventListener('touchmove', (event) => {
       const nextY = event.touches[0]?.clientY;
       if (touchY !== null && nextY !== undefined) {
@@ -422,7 +425,7 @@ export class Controls {
         else if (nextY < touchY - 2 && nearBottom()) autoFollow = true;
       }
       touchY = nextY ?? touchY;
-    }, { passive: true });
+    }, { passive: true, signal: scrollAbort.signal });
 
     const followTypingCursor = () => {
       if (!autoFollow || scrollFrame) return;
