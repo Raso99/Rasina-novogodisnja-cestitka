@@ -223,7 +223,9 @@ function drawBlessing(ctx, labels, width, age, alpha, reduced, theme, sprite) {
   const expansion = 1 - 0.16 * flash;
   const centerY = (labels[0].y - labels[0].height / 2
     + labels.at(-1).y + labels.at(-1).height / 2) / 2;
-  ctx.fillStyle = theme.textColor;
+  ctx.fillStyle = '#fffdf7';
+  ctx.shadowColor = '#fff4d6';
+  ctx.shadowBlur = 4.5;
   for (const label of labels) {
     for (const [x, y, seed] of label.points) {
       const angle = seed * Math.PI * 2;
@@ -236,6 +238,7 @@ function drawBlessing(ctx, labels, width, age, alpha, reduced, theme, sprite) {
       if (seed > 0.93) paintSpark(ctx, sprite, px, py, 3.8 + flash * 2);
     }
   }
+  ctx.shadowBlur = 0;
 }
 
 function emitBurstSound(burst, elapsed, isCenter, onSound) {
