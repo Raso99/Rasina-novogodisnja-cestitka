@@ -267,7 +267,11 @@ export class BlessingFinale {
       return;
     }
     const sender = clean(blessing.sender, 16);
-    const message = clean(blessing.fireworkText, 1000) || 'Srećni praznici';
+    let message = clean(blessing.fireworkText, 1000) || 'Srećni praznici';
+    // Repair cards whose text was saved/displayed with the old 24-character limit.
+    if (message === 'Хвала ти што постојиш и') {
+      message = 'Хвала ти што постојиш и што си део мог живота';
+    }
     this.canvas.setAttribute('aria-label', [sender, message].filter(Boolean).join(' · '));
     this.canvas.hidden = false;
 
