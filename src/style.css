@@ -1603,7 +1603,7 @@ body.gesture-active .sound-toggle {
 .welcome-tap {
   position: absolute;
   left: calc(50% + 1px);
-  top: calc(60.5% + 6px);
+  top: calc(69% + 6px);
   width: clamp(100px, 10.5%, 145px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -1653,7 +1653,7 @@ body.gesture-active .sound-toggle {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 60.5%;
+  top: 69%;
   width: 42%;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -1723,6 +1723,12 @@ body.gesture-active .sound-toggle {
   100% {
     opacity: 0;
     transform: rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-distance) - 20px)) scale(.15);
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .welcome-card::after,
+  .welcome-spark-burst {
+    top: 60.5%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
