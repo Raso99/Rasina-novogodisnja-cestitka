@@ -57,31 +57,61 @@ function wrapText(text, maxWidth, size, widthOf) {
 }
 
 // 先将文字绘制到小画布，再从字形内部采样火星的位置。
+function sampleText(mask, ctx, lines, size, width) {
+  const lineHeight = size * 1.18;
+  const height = lineHeight * lines.length;
+  mask.width = Math.ceil(width + 16);
+  mask.height = Math.ceil(height + size * 0.36 + 16);
+  ctx.font = textFont(size);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // 只加厚用于采样的字形，让较细的笔锋也能留下火星。
+  ctx.lineWidth = Math.max(0.65, size * 0.009);
+  ctx.lineJoin = 'round';
+  lines.forEach((line, i) => {
+    const y = mask.height / 2 + (i - (lines.length - 1) / 2) * lineHeight;
+    ctx.fillText(line, mask.width / 2, y);
+    ctx.strokeText(line, mask.width / 2, y);
+  });
+  const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
+  const points = [];
+  const step = Math.max(1, Math.sqrt(mask.width * mask.height / 36000));
+  for (let y = 0; y < mask.height; y += step) {
+    for (let x = 0; x < mask.width; x += step) {
+      if (pixels[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] > 120) {
+        points.push([
+          x - mask.width / 2 + (Math.random() - 0.5) * step,
+          y - mask.height / 2 + (Math.random() - 0.5) * step,
+          Math.random(),
+        ]);
+      }
+    }
+  }
+  return { points, height };
+}
+
 function layoutText(sender, message, width, height) {
-  const measure = document.createElement('canvas').getContext('2d');
+  const mask = document.createElement('canvas');
+  const ctx = mask.getContext('2d', { willReadFrequently: true });
+  const widthOf = (text) => ctx.measureText(text).width;
   const preferred = Math.min(width * (width >= 820 ? 0.076 : 0.105), height * 0.105, 82);
   const maxWidth = width * 0.88;
-  const groups = [sender, message].filter(Boolean).map((value) => {
-    measure.font = textFont(preferred);
-    return wrapText(value, maxWidth, preferred, (line) => measure.measureText(line).width);
-  });
+  ctx.font = textFont(preferred);
+  const groups = [sender, message].filter(Boolean)
+    .map((value) => wrapText(value, maxWidth, preferred, widthOf));
   const rowCount = groups.reduce((sum, lines) => sum + lines.length, 0);
   const size = Math.max(18, Math.min(
     preferred,
-    height * 0.58 / Math.max(1, rowCount * 1.28 + (groups.length > 1 ? 0.5 : 0))
+    height * 0.58 / Math.max(1, rowCount * 1.18 + (groups.length > 1 ? 0.30 : 0))
   ));
-  measure.font = textFont(size);
-  const gap = groups.length > 1 ? size * 0.34 : 0;
-  const labels = groups.map((lines) => ({
-    lines,
-    size,
-    lineHeight: size * 1.28,
-    height: lines.length * size * 1.28,
-  }));
+  ctx.font = textFont(size);
+  const widths = groups.map((lines) => Math.max(...lines.map(widthOf)));
+  const labels = groups.map((lines, i) => sampleText(mask, ctx, lines, size, widths[i]));
+  const gap = labels.length > 1 ? size * 0.30 : 0;
   const totalHeight = labels.reduce((sum, label) => sum + label.height, 0) + gap * Math.max(0, labels.length - 1);
   let top = height * 0.49 - totalHeight / 2;
   for (const label of labels) {
-    label.y = top;
+    label.y = top + label.height / 2;
     top += label.height + gap;
   }
   return labels;
@@ -185,22 +215,22 @@ function drawBurst(ctx, burst, time, width, height, radius = burstRadius(burst, 
 function drawBlessing(ctx, labels, width, age, alpha, reduced, theme, sprite) {
   const release = reduced ? 0 : unit((age - TEXT_SECONDS + 1.05) / 1.05);
   const flash = reduced ? 0 : Math.exp(-age * 5);
-  const rise = release * 22;
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.textColor || '#fff7e2';
-  ctx.shadowColor = 'rgba(255, 226, 170, 0.42)';
-  ctx.shadowBlur = 3;
+  const expansion = 1 - 0.16 * flash;
+  const centerY = (labels[0].y - labels[0].height / 2
+    + labels.at(-1).y + labels.at(-1).height / 2) / 2;
+  ctx.fillStyle = theme.textColor;
   for (const label of labels) {
-    ctx.font = textFont(label.size);
-    label.lines.forEach((line, index) => {
-      const y = label.y + label.size * 0.64 + index * label.lineHeight + rise;
-      ctx.globalAlpha = Math.min(1, alpha * (reduced ? 0.96 : 0.82 + 0.18 * Math.cos(age * 4 + index)));
-      ctx.fillText(line, width / 2, y, width * 0.9);
-    });
+    for (const [x, y, seed] of label.points) {
+      const angle = seed * Math.PI * 2;
+      const px = width / 2 + x * expansion + Math.cos(angle) * release * 38;
+      const py = centerY + (label.y + y - centerY) * expansion + (16 + Math.sin(angle) * 31) * release;
+      const size = 0.90 + seed * 0.80;
+      const twinkle = reduced ? 0.94 : 0.72 + 0.27 * Math.cos(age * 5 + seed * 31);
+      ctx.globalAlpha = Math.min(1, alpha * twinkle * (1 + 0.26 * flash));
+      ctx.fillRect(px - size * 0.5, py - size * 0.5, size, size);
+      if (seed > 0.93) paintSpark(ctx, sprite, px, py, 3.8 + flash * 2);
+    }
   }
-  ctx.restore();
 }
 
 function emitBurstSound(burst, elapsed, isCenter, onSound) {
